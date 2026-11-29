@@ -4602,7 +4602,7 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
   const wasmSig = () => JSON.stringify(Object.assign({}, S.inp, { res3d: null }));
   const wasmFresh = () => !!wasmLast && wasmLast.sig === wasmSig();
   function buildPre() {
-    return card('DEKSA 구조해석 (WASM 기반 유한요소 해석 엔진 탑재)', 'DEKSA (Deck Shell Analysis)가 현재 3D 모델과 하중 조합(LCB)을 이 PC 안에서 바로 해석해 응력·수직변위 결과를 가져옵니다. 별도 창은 열리지 않고 화면 뒤에서 실행되며, MIDAS를 거치지 않는 자체 해석입니다. 선형 정적 · 4절점 쉘(DKMQ) · 하중은 절점 등가하중으로 환산하여 적용하며, 응력은 MIDAS Avg. Nodal Von-Mises와 같은 방식으로 집계합니다. 판요소 종류(w/ Drilling DOF 체크)는 3D 모델 · MCT 탭의 설정을 따릅니다.',
+    return card('DEKSA 구조해석 (WASM 기반 유한요소 해석 엔진 탑재)', 'DEKSA (Deck Shell Analysis)가 현재 3D 모델과 하중 조합(LCB)을 바로 해석해 응력·수직변위 결과를 가져옵니다. 별도 창은 열리지 않고 화면 뒤에서 실행되며, MIDAS를 거치지 않는 자체 해석입니다. 선형 정적 · 4절점 쉘(DKMQ) · 하중은 절점 등가하중으로 환산하여 적용하며, 응력은 MIDAS Avg. Nodal Von-Mises와 같은 방식으로 집계합니다. 판요소 종류(w/ Drilling DOF 체크)는 3D 모델 · MCT 탭의 설정을 따릅니다.',
       h('div', { class: 'row rowpg' },
         h('button', { class: 'btn primary', id: 'btnWasm', text: 'DEKSA 해석 실행', onclick: runWasm }),
         h('button', { class: 'btn', id: 'btnWasmX', text: '취소', hidden: true, onclick: () => { WasmBridge.cancel(); } }),
@@ -4625,13 +4625,13 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
     const m = wasmLast.meta, c3 = E.check3D(S.inp), al = c3.al, da = c3.defl.da, okc = b => b === null || b === undefined ? '' : b ? 'ok' : 'ng', okt = b => b === null || b === undefined ? '-' : b ? 'O.K' : 'N.G';
     const dOK = r => r.defl === null || r.defl === undefined ? null : Math.abs(r.defl) < da, dSF = r => r.defl ? da / Math.abs(r.defl) : null;
     const rowOK = r => { const a = [r.deckOK, r.bhOK, dOK(r)]; return a.some(x => x === null) ? null : a.every(Boolean); };
-    const cell = (v, u, sub) => v === null || v === undefined ? '-' : '<b>' + v + '</b> ' + u + '<br><small style="color:#617089">' + sub + '</small>';
-    const rows = c3.rows.map(r => { const ok = rowOK(r); return '<tr><td><b>' + r.id + '</b></td><td>' + cell(r.deck === null ? null : f(r.deck, 2), 'MPa', '요소 ' + (c3.rows.length ? ((S.inp.res3d.combos.find(c => c.id === r.id) || {}).deckElem || '-') : '-') + ' · 안전율 ' + (r.deckSF === null ? '-' : f(r.deckSF, 2))) + '</td><td>' + cell(r.bh === null ? null : f(r.bh, 2), 'MPa', ((S.inp.res3d.combos.find(c => c.id === r.id) || {}).bhGroup || 'BH') + ' 요소 ' + ((S.inp.res3d.combos.find(c => c.id === r.id) || {}).bhElem || '-') + ' · 안전율 ' + (r.bhSF === null ? '-' : f(r.bhSF, 2))) + '</td><td>' + cell(r.defl === null || r.defl === undefined ? null : f(r.defl, 3), 'mm', '안전율 ' + (dSF(r) === null ? '-' : f(dSF(r), 2))) + '</td><td class="' + okc(ok) + '"><b>' + okt(ok) + '</b></td></tr>'; }).join('');
+    const cell = (v, u, sub) => v === null || v === undefined ? '-' : '<b>' + v + '</b> ' + u + '<br><small style="color:#617089;font-size:13px">' + sub + '</small>';
+    const rows = c3.rows.map(r => { const ok = rowOK(r); return '<tr><td><b>' + r.id + '</b></td><td>' + cell(r.deck === null ? null : f(r.deck, 2), 'MPa', '요소 ' + (c3.rows.length ? ((S.inp.res3d.combos.find(c => c.id === r.id) || {}).deckElem || '-') : '-') + ' · 안전율 ' + (r.deckSF === null ? '-' : f(r.deckSF, 2))) + '</td><td>' + cell(r.bh === null ? null : f(r.bh, 2), 'MPa', '요소 ' + ((S.inp.res3d.combos.find(c => c.id === r.id) || {}).bhElem || '-') + ' · 안전율 ' + (r.bhSF === null ? '-' : f(r.bhSF, 2))) + '</td><td>' + cell(r.defl === null || r.defl === undefined ? null : f(r.defl, 3), 'mm', '안전율 ' + (dSF(r) === null ? '-' : f(dSF(r), 2))) + '</td><td class="' + okc(ok) + '"><b>' + okt(ok) + '</b></td></tr>'; }).join('');
     const minBy = (get) => { let b = null; c3.rows.forEach(r => { const v = get(r); if (v !== null && v !== undefined && (b === null || v < b.v)) b = { id: r.id, v }; }); return b; };
     const gd = minBy(r => r.deckSF), gb = minBy(r => r.bhSF), gf = minBy(dSF), gs = (g) => g ? g.id + ' (안전율 ' + f(g.v, 2) + ')' : '-';
     const done = c3.done && c3.defl.dmax !== null;
-    const L = ['<b class="ok">✔ DEKSA 해석 반영 완료</b> · ' + (m.allman ? 'w/ Drilling DOF' : 'w/o Drilling DOF') + ' · 하중 ' + m.n + '개 · 해석시간 ' + f(m.sec, 1) + '초 · 3D 종합 <b class="' + (done ? (c3.ok ? 'ok' : 'ng') : '') + '">' + (done ? (c3.ok ? 'O.K' : 'N.G') : '입력 대기') + '</b>'];
-    L.push('<table class="res jt" style="margin:8px 0;background:var(--card)"><thead><tr><th>하중</th><th>무늬강판 Von-Mises<br><small>허용 ' + f(al.deck.faVM, 2) + ' MPa</small></th><th>BH-형강 Von-Mises<br><small>허용 ' + f(al.bhEff.faVM, 2) + ' MPa</small></th><th>최대 처짐<br><small>허용 ' + f(da, 3) + ' mm</small></th><th>판정</th></tr></thead><tbody>' + rows + '</tbody></table>');
+    const L = ['<b class="ok">✔ DEKSA 해석 완료</b> · ' + (m.allman ? 'w/ Drilling DOF' : 'w/o Drilling DOF') + ' · 하중 ' + m.n + '개 · 해석시간 ' + f(m.sec, 1) + '초 · 3D 종합 <b class="' + (done ? (c3.ok ? 'ok' : 'ng') : '') + '">' + (done ? (c3.ok ? 'O.K' : 'N.G') : '입력 대기') + '</b>'];
+    L.push('<table class="res jt" style="margin:8px 0;background:var(--card);font-size:14px"><thead><tr><th>하중</th><th>무늬강판 Von-Mises<br><small style="font-size:13px">허용 ' + f(al.deck.faVM, 2) + ' MPa</small></th><th>BH-형강 Von-Mises<br><small style="font-size:13px">허용 ' + f(al.bhEff.faVM, 2) + ' MPa</small></th><th>최대 처짐<br><small style="font-size:13px">허용 ' + f(da, 3) + ' mm</small></th><th>판정</th></tr></thead><tbody>' + rows + '</tbody></table>');
     L.push('<b>지배 하중</b> : 무늬강판 ' + gs(gd) + ' · BH-형강 ' + gs(gb) + ' · 처짐 ' + gs(gf));
     L.push('<b>모델 정보</b> : 절점 ' + f(m.nodes, 0) + ' · 요소 ' + f(m.elems, 0) + (m.neq ? ' · 방정식 ' + f(m.neq, 0) : ''));
     m.missing.forEach(x => L.push('<span class="warn">· <code>' + x[0] + '</code> : 정의 없는 하중 ' + x[1] + ' 제외 (최대값이 낮게 나올 수 있음)</span>'));
@@ -4639,6 +4639,8 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
     if (!wasmFresh()) L.push('<span class="warn">※ 해석 후 입력값이 바뀌었습니다. 결과를 새로 보려면 [DEKSA 해석 실행]을 다시 누르세요.</span>');
     hd.innerHTML = L.join('<br>');
   }
+  /* 4.2 Contour 화면의 최대값 표기 우측에 해석 출처(MIDAS / DEKSA) 추가 — 계산서용 이미지에는 적용하지 않음 */
+  function srcTitle(t, c, kind) { const v = kind === 'defl' ? c.srcD : c.srcS, n = v === 'wasm' ? 'DEKSA' : v === 'midas' ? 'MIDAS' : ''; return n && t ? t + ' (' + n + ')' : t; }
   async function runWasm() {
     if (wasmBusy || running) { toast('해석 중입니다. 잠시 기다려 주세요.'); return; }
     const btn = $('#btnWasm'), bx = $('#btnWasmX'), pg = 'pgWasm', box = $('#wpInfo');
@@ -4790,7 +4792,7 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
     box.innerHTML = env
       ? '<b>MIDAS에서 체크할 하중 (Load Cases/Combinations)</b><br>· 응력표 : ' + ec('max') + ' 만 체크 (CB:min · CB:all은 해제 — 섞여 있으면 CB:min 행은 무시합니다)<br>· 변위표 : ' + ec('min') + ' 체크 (처짐은 아래 방향이 − 이므로 min. max를 같이 체크해도 절대값 최대를 사용)<br>· 아래 4.1 하중 조합별 결과는 ENV 별(' + (envs.join(', ') || '-') + ')로 입력·표시되며 계산서도 ENV 별로 작성됩니다.<br>· 조합에 LCB가 여러 개이면 MIDAS Envelope이 성분별 최대로 만든 값이므로, 더 정확한 값이 필요하면 LCB 기준을 사용하세요.'
       : '<b>MIDAS에서 체크할 하중 (Load Cases/Combinations)</b><br>· 응력표·변위표 모두 : ' + lc + ' (하중 조합 표에서 <b>적용</b> 체크한 LCB)<br>· 아래 4.1 하중 조합별 결과도 LCB 별(' + (lcbs.join(', ') || '-') + ')로 입력·표시되며 계산서도 LCB 별로 작성됩니다.';
-    box.innerHTML += '<br><b>응력표 옵션</b> : Records Activation Dialog에서 <b>Avg, Nodal Result를 체크</b>하고 모든 판요소를 선택해 가져오세요 (MIDAS Contour 범례와 같은 값). 자세한 순서는 우측 위 <b>Help</b>를 참고하세요.';
+    box.innerHTML += '<br><b>응력표 옵션</b> : Records Activation Dialog에서 <b>Avg, Nodal Result를 체크</b>하고 LCB 또는 ENV를 선택해 가져오세요. 자세한 순서는 우측 위 <b>Help</b>를 참고하세요.';
   }
   function applyStress() {
     const agg = stressCache.agg, M = C.model || MC.buildModel(S.inp), info = [];
@@ -5002,7 +5004,7 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
       fr.onload = () => { const im = new Image(); im.onerror = () => rej(new Error('이미지 형식을 열 수 없습니다 (' + (file.type || '형식 미상') + ')')); im.onload = () => { const mw = 1600, s = Math.min(1, mw / im.width), c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res({ url: c.toDataURL('image/png'), w: c.width, h: c.height }); }; im.src = fr.result; }; fr.readAsDataURL(file);
     });
   }
-  const SRC = { manual: '수동입력', import: '결과표 가져오기', excel: '엑셀 값', ocr: '이미지 OCR', wasm: 'DEKSA', mixed: 'MIDAS+DEKSA' };
+  const SRC = { manual: '수동입력', import: 'MIDAS', excel: '엑셀 값', ocr: '이미지 OCR', wasm: 'DEKSA', mixed: 'MIDAS+DEKSA' };
   function refreshResults() {
     const c3 = C.c3, M = C.model; if (!$('#comboTable')) return;
     $$('[data-bh]').forEach(el => el.checked = !!S.inp.res3d.bhGroups[el.getAttribute('data-bh')]);
@@ -5076,7 +5078,7 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
     const cid = $('#cvCombo') && $('#cvCombo').value, kind = ($('#cvKind') && $('#cvKind').value) || 'deck';
     const c = S.inp.res3d.combos.find(x => x.id === cid) || S.inp.res3d.combos[0]; if (!c) return;
     const userMax = parseFloat(($('#cvMax') || {}).value) || 0, d = (S.inp.res3d.data || {})[c.id] || {}, M = C.model, al = C.c3.al;
-    const key = [c.id, kind, userMax, c.deck, c.bh, c.defl, c.deckElem, c.bhElem, al.deck.faVM, al.bhEff.faVM, Object.keys(S.inp.res3d.bhGroups).filter(k => S.inp.res3d.bhGroups[k]).join('+')].join('|');
+    const key = [c.id, kind, userMax, c.srcS, c.srcD, c.deck, c.bh, c.defl, c.deckElem, c.bhElem, al.deck.faVM, al.bhEff.faVM, Object.keys(S.inp.res3d.bhGroups).filter(k => S.inp.res3d.bhGroups[k]).join('+')].join('|');
     const same = cvState.key === key && cvState.refs && cvState.refs[0] === M && cvState.refs[1] === d.elem && cvState.refs[2] === d.node && cvState.refs[3] === d.disp && box.firstChild && cvState.box === box;
     if (same) return;
     const sp = contourSpec(c, kind, userMax); box.innerHTML = ''; cvState.key = null; cvState.v = null;
@@ -5086,7 +5088,7 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
     box.appendChild(h('div', { class: 'cvframe' }, host,
       h('div', { class: 'cvbar' }, vb('등각', 'iso'), vb('평면(위)', 'top'), vb('정면', 'front'), vb('측면', 'side'), vb('아래', 'bottom'), h('button', { class: 'btn sm', text: '초기화', onclick: () => v && v.reset() })),
       h('div', { class: 'cvhint', text: '왼쪽 드래그 = 회전 · 휠 = 확대/축소 · 오른쪽(또는 Shift) 드래그 = 이동 · 더블클릭 = 초기화' })));
-    v = RS.createViewer(document, host, M, sp.values, Object.assign({}, sp.o, { height: 640, cam: camStore[kind], onCam: cam => { camStore[kind] = cam; } }));
+    v = RS.createViewer(document, host, M, sp.values, Object.assign({}, sp.o, { title: srcTitle(sp.o.title, c, kind), height: 640, cam: camStore[kind], onCam: cam => { camStore[kind] = cam; } }));
     cvState.key = key; cvState.refs = [M, d.elem, d.node, d.disp]; cvState.v = v; cvState.box = box;
   }
 
