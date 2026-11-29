@@ -1224,6 +1224,13 @@ pre.pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;pad
                      · 3성분(로컬 Sig-xx, yy, xy) : 요소 로컬축(x = 1→2 절점, z = 우수법 법선)으로 전역 변환 후 평균
        ELEM_NOAVG  : 요소별 표이지만 성분 열이 없어 평균 불가 → 평균 전 값 (보수적)
        ELEM_ONLY   : 절점 열이 없는 요소별 표 → 표의 값 그대로 */
+  /* 제목 오른쪽에 둥근 배지(예: MIDAS / DEKSA) — 4.3 하중 조합 배지와 같은 모양 */
+  function drawBadge(ctx, text, x, y) {
+    if (!text) return; ctx.save(); ctx.font = 'bold 12px "Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif'; ctx.textBaseline = 'alphabetic';
+    const w = Math.ceil(ctx.measureText(text).width) + 20, h = 20, y0 = y - 15, rad = h / 2;
+    ctx.fillStyle = '#e9eef7'; ctx.beginPath(); ctx.moveTo(x + rad, y0); ctx.lineTo(x + w - rad, y0); ctx.arc(x + w - rad, y0 + rad, rad, -Math.PI / 2, Math.PI / 2); ctx.lineTo(x + rad, y0 + h); ctx.arc(x + rad, y0 + rad, rad, Math.PI / 2, 1.5 * Math.PI); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#5a6b86'; ctx.fillText(text, x + 10, y0 + 14); ctx.restore();
+  }
   const vm3 = a => Math.sqrt(0.5 * ((a[0] - a[1]) * (a[0] - a[1]) + (a[1] - a[2]) * (a[1] - a[2]) + (a[2] - a[0]) * (a[2] - a[0])) + 3 * (a[3] * a[3] + a[4] * a[4] + a[5] * a[5]));
   function elemFrames(model) {
     const N = new Map(), F = new Map(); model.nodes.forEach(n => N.set(n.id, n));
@@ -1489,6 +1496,7 @@ pre.pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;pad
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#111'; ctx.font = FONT_B; ctx.textBaseline = 'alphabetic';
     ctx.fillText(o.title || '', padL, 22);
+    if (o.badge) drawBadge(ctx, o.badge, padL + ctx.measureText(o.title || '').width + 12, 22);
     const P = id => model.nodes[id - 1];
     const px = x => x * sx, py = y => (model.W - y) * sx, pw = model.L * sx, ph = model.W * sx;
     const R = newRaster(doc, pw, ph, 2), quads = [];
@@ -1589,6 +1597,7 @@ pre.pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;pad
       if (ol) { ctx.save(); ctx.strokeStyle = '#333'; ctx.lineWidth = 1.2; ctx.setLineDash([6, 4]); ctx.beginPath(); ol.forEach((p, i) => { const q = P(p[0], p[1], p[2]); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }); ctx.closePath(); ctx.stroke(); ctx.restore(); }
       if (mk3) { const q = P(mk3[0], mk3[1], mk3[2]); ctx.strokeStyle = '#000'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(q[0], q[1], 9, 0, 6.2832); ctx.stroke(); ctx.fillStyle = '#000'; ctx.font = FONT; ctx.fillText('Max ' + (o.markText || ''), q[0] + 12, q[1] - 10); }
       ctx.fillStyle = '#111'; ctx.font = FONT_B; ctx.fillText(o.title || '', 16, 22);
+      if (o.badge) drawBadge(ctx, o.badge, 16 + ctx.measureText(o.title || '').width + 12, 22);
       if (o.note) { ctx.fillStyle = '#555'; ctx.font = FONT; ctx.fillText(o.note, 16, 42); }
       if (legW) drawLegend(ctx, W - legW + 30, 60, 22, Math.min(300, H - 130), vmin, vmax, bands, o.unit || 'MPa', o.allow);
       // 축 표시
@@ -3901,7 +3910,7 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
   }
   function applyProjectText(text) {
     const o = JSON.parse(text); if (!o.inp) throw new Error('형식 오류');
-    S.inp = migrate(merge(E.defaults(), legacy(o.inp))); S.user.imgs = o.imgs || {}; stressCache.agg = null; wasmLast = null; rebuildAll(); return o;
+    S.inp = migrate(merge(E.defaults(), legacy(o.inp))); S.user.imgs = o.imgs || {}; stressCache.agg = null; wasmLast = null; impLog.s = impLog.d = ''; rebuildAll(); return o;
   }
   function frameGuide() {
     alert('지금은 앱 내장 미리보기 창에서 열려 있어 파일 자동저장을 쓸 수 없습니다.\n(브라우저 보안 정책상 내장 창에서는 파일 선택창이 막힙니다)\n\n[파일 자동저장 사용 방법]\n1) 탐색기에서 복공판 폴더의 "복공판 구조계산서_HTML 계산기.html"을 더블클릭해 Chrome 또는 Edge로 엽니다.\n2) [저장 파일 지정]을 눌러 프로젝트 파일(.json) 위치를 한 번 지정합니다.\n\n[지금 창에서 보관하려면]\n[저장]으로 .json 파일을 내려받으세요. 나중에 [불러오기]로 이어서 작업할 수 있습니다.');
@@ -4607,32 +4616,20 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
         h('button', { class: 'btn primary', id: 'btnWasm', text: 'DEKSA 해석 실행', onclick: runWasm }),
         h('button', { class: 'btn', id: 'btnWasmX', text: '취소', hidden: true, onclick: () => { WasmBridge.cancel(); } }),
         progEl('pgWasm')),
-      h('div', { id: 'wpInfo', class: 'info' }, (setTimeout(() => { if (wasmLast && wasmLast.meta && wasmFresh()) { wpSkeleton(wasmLast.detail || ''); renderWasmSum(); } }, 0), null)));
+      h('div', { id: 'wpInfo', class: 'info' }, (setTimeout(() => { if (wasmLast && wasmLast.meta && wasmFresh()) { wpSkeleton(); renderWasmSum(); } }, 0), null)));
   }
-  /* DEKSA 결과 반영 : 응력·변위 집계를 3D 결과에 적용하되, 표 인식 로그는 접이식 상세에 넣고 요약(상태·하중별 판정·지배 하중)을 DEKSA 카드에 표시 */
-  let wasmMode = false;
-  const impBox = () => (wasmMode ? $('#wpDetail') : $('#impInfo'));
-  function wpSkeleton(det) { const b = $('#wpInfo'); if (!b) return; b.innerHTML = '<div id="wpHead"></div><div id="wpDetail" hidden>' + (det || '') + '</div>'; }   // 표 인식 로그는 화면에 표시하지 않음(숨김)
+  /* DEKSA 결과 반영 : 응력·변위 집계를 3D 결과에 적용하고, 요약(상태·하중별 판정·지배 하중·모델 정보)을 DEKSA 카드에 표시 (MIDAS 카드와 같은 형식) */
+  function wpSkeleton() { const b = $('#wpInfo'); if (!b) return; b.innerHTML = '<div id="wpHead"></div>'; }
   function applyWasm() {
-    wpSkeleton(''); const ii = $('#impInfo'); if (ii) ii.innerHTML = '';
-    wasmMode = true;
-    try { stressCache.agg = wasmLast.stress; applyStress(); applyDisp(wasmLast.disp); } finally { wasmMode = false; }
-    { const d = $('#wpDetail'); if (d) wasmLast.detail = d.innerHTML; }
+    wpSkeleton(); const ii = $('#impInfo'); if (ii) ii.innerHTML = '';
+    impHidden = true;
+    try { stressCache.agg = wasmLast.stress; applyStress(); applyDisp(wasmLast.disp); } finally { impHidden = false; }
+    if (ii) ii.innerHTML = ''; impLog.s = impLog.d = '';
     renderWasmSum();
   }
   function renderWasmSum() {
     const hd = $('#wpHead'); if (!hd || !wasmLast || !wasmLast.meta) return;
-    const m = wasmLast.meta, c3 = E.check3D(S.inp), al = c3.al, da = c3.defl.da, okc = b => b === null || b === undefined ? '' : b ? 'ok' : 'ng', okt = b => b === null || b === undefined ? '-' : b ? 'O.K' : 'N.G';
-    const dOK = r => r.defl === null || r.defl === undefined ? null : Math.abs(r.defl) < da, dSF = r => r.defl ? da / Math.abs(r.defl) : null;
-    const rowOK = r => { const a = [r.deckOK, r.bhOK, dOK(r)]; return a.some(x => x === null) ? null : a.every(Boolean); };
-    const cell = (v, u, sub) => v === null || v === undefined ? '-' : '<b>' + v + '</b> ' + u + '<br><small style="color:#617089;font-size:13px">' + sub + '</small>';
-    const rows = c3.rows.map(r => { const ok = rowOK(r); return '<tr><td><b>' + r.id + '</b></td><td>' + cell(r.deck === null ? null : f(r.deck, 2), 'MPa', '요소 ' + (c3.rows.length ? ((S.inp.res3d.combos.find(c => c.id === r.id) || {}).deckElem || '-') : '-') + ' · 안전율 ' + (r.deckSF === null ? '-' : f(r.deckSF, 2))) + '</td><td>' + cell(r.bh === null ? null : f(r.bh, 2), 'MPa', '요소 ' + ((S.inp.res3d.combos.find(c => c.id === r.id) || {}).bhElem || '-') + ' · 안전율 ' + (r.bhSF === null ? '-' : f(r.bhSF, 2))) + '</td><td>' + cell(r.defl === null || r.defl === undefined ? null : f(r.defl, 3), 'mm', '안전율 ' + (dSF(r) === null ? '-' : f(dSF(r), 2))) + '</td><td class="' + okc(ok) + '"><b>' + okt(ok) + '</b></td></tr>'; }).join('');
-    const minBy = (get) => { let b = null; c3.rows.forEach(r => { const v = get(r); if (v !== null && v !== undefined && (b === null || v < b.v)) b = { id: r.id, v }; }); return b; };
-    const gd = minBy(r => r.deckSF), gb = minBy(r => r.bhSF), gf = minBy(dSF), gs = (g) => g ? g.id + ' (안전율 ' + f(g.v, 2) + ')' : '-';
-    const done = c3.done && c3.defl.dmax !== null;
-    const L = ['<b class="ok">✔ DEKSA 해석 완료</b> · ' + (m.allman ? 'w/ Drilling DOF' : 'w/o Drilling DOF') + ' · 하중 ' + m.n + '개 · 해석시간 ' + f(m.sec, 1) + '초 · 3D 종합 <b class="' + (done ? (c3.ok ? 'ok' : 'ng') : '') + '">' + (done ? (c3.ok ? 'O.K' : 'N.G') : '입력 대기') + '</b>'];
-    L.push('<table class="res jt" style="margin:8px 0;background:var(--card);font-size:14px"><thead><tr><th>하중</th><th>무늬강판 Von-Mises<br><small style="font-size:13px">허용 ' + f(al.deck.faVM, 2) + ' MPa</small></th><th>BH-형강 Von-Mises<br><small style="font-size:13px">허용 ' + f(al.bhEff.faVM, 2) + ' MPa</small></th><th>최대 처짐<br><small style="font-size:13px">허용 ' + f(da, 3) + ' mm</small></th><th>판정</th></tr></thead><tbody>' + rows + '</tbody></table>');
-    L.push('<b>지배 하중</b> : 무늬강판 ' + gs(gd) + ' · BH-형강 ' + gs(gb) + ' · 처짐 ' + gs(gf));
+    const m = wasmLast.meta, L = sumHtml('DEKSA 해석', { status: m.allman ? 'w/ Drilling DOF' : 'w/o Drilling DOF', time: f(m.sec, 1), noPending: true });
     L.push('<b>모델 정보</b> : 절점 ' + f(m.nodes, 0) + ' · 요소 ' + f(m.elems, 0) + (m.neq ? ' · 방정식 ' + f(m.neq, 0) : ''));
     m.missing.forEach(x => L.push('<span class="warn">· <code>' + x[0] + '</code> : 정의 없는 하중 ' + x[1] + ' 제외 (최대값이 낮게 나올 수 있음)</span>'));
     if (S.inp.res3d.importMode === 'ENV') L.push('<span style="color:#666">※ ENV 기준 : 구성 LCB의 응력(Von-Mises)은 최댓값, 변위는 최솟값으로 포락 — MIDAS Envelope(성분별 포락)와 약간 다를 수 있습니다.</span>');
@@ -4640,7 +4637,7 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
     hd.innerHTML = L.join('<br>');
   }
   /* 4.2 Contour 화면의 최대값 표기 우측에 해석 출처(MIDAS / DEKSA) 추가 — 계산서용 이미지에는 적용하지 않음 */
-  function srcTitle(t, c, kind) { const v = kind === 'defl' ? c.srcD : c.srcS, n = v === 'wasm' ? 'DEKSA' : v === 'midas' ? 'MIDAS' : ''; return n && t ? t + ' (' + n + ')' : t; }
+  function srcBadge(c, kind) { const v = kind === 'defl' ? c.srcD : c.srcS; return v === 'wasm' ? 'DEKSA' : v === 'midas' ? 'MIDAS' : ''; }
   async function runWasm() {
     if (wasmBusy || running) { toast('해석 중입니다. 잠시 기다려 주세요.'); return; }
     const btn = $('#btnWasm'), bx = $('#btnWasmX'), pg = 'pgWasm', box = $('#wpInfo');
@@ -4792,7 +4789,31 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
     box.innerHTML = env
       ? '<b>MIDAS에서 체크할 하중 (Load Cases/Combinations)</b><br>· 응력표 : ' + ec('max') + ' 만 체크 (CB:min · CB:all은 해제 — 섞여 있으면 CB:min 행은 무시합니다)<br>· 변위표 : ' + ec('min') + ' 체크 (처짐은 아래 방향이 − 이므로 min. max를 같이 체크해도 절대값 최대를 사용)<br>· 아래 4.1 하중 조합별 결과는 ENV 별(' + (envs.join(', ') || '-') + ')로 입력·표시되며 계산서도 ENV 별로 작성됩니다.<br>· 조합에 LCB가 여러 개이면 MIDAS Envelope이 성분별 최대로 만든 값이므로, 더 정확한 값이 필요하면 LCB 기준을 사용하세요.'
       : '<b>MIDAS에서 체크할 하중 (Load Cases/Combinations)</b><br>· 응력표·변위표 모두 : ' + lc + ' (하중 조합 표에서 <b>적용</b> 체크한 LCB)<br>· 아래 4.1 하중 조합별 결과도 LCB 별(' + (lcbs.join(', ') || '-') + ')로 입력·표시되며 계산서도 LCB 별로 작성됩니다.';
-    box.innerHTML += '<br><b>응력표 옵션</b> : Records Activation Dialog에서 <b>Avg, Nodal Result를 체크</b>하고 LCB 또는 ENV를 선택해 가져오세요. 자세한 순서는 우측 위 <b>Help</b>를 참고하세요.';
+    box.innerHTML += '<br><b>응력표 옵션</b> : Records Activation Dialog에서 <b>Avg, Nodal Result를 체크</b>하고 ' + (impMode() === 'ENV' ? 'ENV' : 'LCB') + '를 선택해 가져오세요. 자세한 순서는 우측 위 <b>Help</b>를 참고하세요.';
+  }
+  /* ---------- 결과 요약 (MIDAS 가져오기 · DEKSA 해석 공통) : 상태 한 줄 + 하중별 결과·판정표 + 지배 하중 ---------- */
+  let impHidden = false; const impLog = { s: '', d: '' };
+  function sumHtml(label, extra) {
+    const c3 = E.check3D(S.inp), al = c3.al, da = c3.defl.da, cb = S.inp.res3d.combos, sub = 'color:#617089;font-size:13px;font-weight:400';
+    const okc = b => b === null || b === undefined ? '' : b ? 'ok' : 'ng', okt = b => b === null || b === undefined ? '-' : b ? 'O.K' : 'N.G';
+    const dOK = r => r.defl === null || r.defl === undefined ? null : Math.abs(r.defl) < da, dSF = r => r.defl ? da / Math.abs(r.defl) : null;
+    const rowOK = r => { const q = [r.deckOK, r.bhOK, dOK(r)]; return q.some(x => x === null) ? null : q.every(Boolean); };
+    const cell = (v, u, s) => v === null || v === undefined ? '-' : '<b>' + v + '</b> ' + u + '<br><small style="' + sub + '">' + s + '</small>';
+    const rows = c3.rows.map((r, i) => { const c = cb[i] || {}, ok = rowOK(r);
+      return '<tr><td><b>' + r.id + '</b></td><td>' + cell(r.deck === null ? null : f(r.deck, 2), 'MPa', '요소 ' + (c.deckElem || '-') + ' · 안전율 ' + (r.deckSF === null ? '-' : f(r.deckSF, 2))) + '</td><td>' + cell(r.bh === null ? null : f(r.bh, 2), 'MPa', '요소 ' + (c.bhElem || '-') + ' · 안전율 ' + (r.bhSF === null ? '-' : f(r.bhSF, 2))) + '</td><td>' + cell(r.defl === null || r.defl === undefined ? null : f(r.defl, 3), 'mm', '안전율 ' + (dSF(r) === null ? '-' : f(dSF(r), 2))) + '</td><td class="' + okc(ok) + '"><b>' + okt(ok) + '</b></td></tr>'; }).join('');
+    const minBy = get => { let b = null; c3.rows.forEach(r => { const v = get(r); if (v !== null && v !== undefined && (b === null || v < b.v)) b = { id: r.id, v }; }); return b; };
+    const gd = minBy(r => r.deckSF), gb = minBy(r => r.bhSF), gf = minBy(dSF), gs = g => g ? g.id + ' (안전율 ' + f(g.v, 2) + ')' : '-', done = c3.done && c3.defl.dmax !== null;
+    const hasS = cb.some(c => c.deck !== null && c.deck !== undefined), hasD = cb.some(c => c.defl !== null && c.defl !== undefined);
+    const L = ['<b class="ok">✔ ' + label + ' 완료</b>' + (extra && extra.status ? ' · ' + extra.status : '') + ' · 하중 ' + c3.rows.length + '개' + (extra && extra.time ? ' · 해석시간 ' + extra.time + '초' : '') + ' · 3D 종합 <b class="' + (done ? (c3.ok ? 'ok' : 'ng') : '') + '">' + (done ? (c3.ok ? 'O.K' : 'N.G') : '입력 대기') + '</b>' + (hasS && hasD || (extra && extra.noPending) ? '' : ' <span style="color:#617089">(' + (hasS ? '변위표' : '응력표') + ' 입력 대기)</span>')];
+    L.push('<table class="res jt" style="margin:8px 0;background:var(--card);font-size:14px"><thead><tr><th>하중</th><th>무늬강판 Von-Mises<br><small style="' + sub + '">허용 ' + f(al.deck.faVM, 2) + ' MPa</small></th><th>BH-형강 Von-Mises<br><small style="' + sub + '">허용 ' + f(al.bhEff.faVM, 2) + ' MPa</small></th><th>최대 처짐<br><small style="' + sub + '">허용 ' + f(da, 3) + ' mm</small></th><th>판정</th></tr></thead><tbody>' + rows + '</tbody></table>');
+    L.push('<b>지배 하중</b> : 무늬강판 ' + gs(gd) + ' · BH-형강 ' + gs(gb) + ' · 처짐 ' + gs(gf));
+    return L;
+  }
+  function impRender() {
+    if (impHidden) return; const box = $('#impInfo'); if (!box) return;
+    const cb = S.inp.res3d.combos, any = cb.some(c => (c.deck !== null && c.deck !== undefined) || (c.defl !== null && c.defl !== undefined));
+    const logs = [impLog.s, impLog.d].filter(Boolean).join('<br>');
+    box.innerHTML = (any ? sumHtml('MIDAS 결과 반영').join('<br>') + (logs ? '<br><br>' : '') : '') + logs;
   }
   function applyStress() {
     const agg = stressCache.agg, M = C.model || MC.buildModel(S.inp), info = [];
@@ -4800,7 +4821,6 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
     if (agg.maxElem > M.elems.length) info.push('<span class="bad">⚠ 표의 최대 요소번호(' + agg.maxElem + ')가 현재 모델 요소수(' + M.elems.length + ')보다 큽니다. 다른 모델의 결과이거나 입력값이 바뀌었는지 확인하세요.</span>');
     if (agg.conn && agg.conn.n && agg.conn.bad) info.push('<span class="bad">⚠ 표의 (요소, 절점) 조합 ' + f(agg.conn.n, 0) + '건 중 ' + f(agg.conn.bad, 0) + '건(' + f(agg.conn.bad / agg.conn.n * 100, 1) + '%)이 현재 모델의 요소 구성과 다릅니다. 메쉬(분할)가 다른 모델의 결과이거나 입력값이 바뀐 경우입니다. Contour·최대값이 맞지 않을 수 있으니 3D 모델 · MCT를 다시 내보내 해석한 결과표인지 확인하세요.</span>');
     info.push('<b>표 종류 자동 인식</b> : ' + agg.basis + (agg.consistent !== null && agg.kind === 'AVG' ? ' <span style="color:#666">(절점 공유 요소 ' + f(agg.multi, 0) + '건 중 ' + f(agg.consistent * 100, 1) + '% 값 일치)</span>' : ''));
-    info.push('<span style="color:#617089">응력표 ' + f(agg.nRows, 0) + '행 · 하중명 ' + Object.keys(agg.loads).map(k => '<code>' + k + '</code>').join(', ') + (agg.usedVM ? ' (Von-Mises 열 사용)' : ' (Sig-xx/yy/xy로 Von-Mises 계산)') + '</span>');
     (agg.warn || []).forEach(w => info.push('<span class="warn">※ ' + w + '</span>'));
     syncCombos(S.inp); S.inp.res3d.data = S.inp.res3d.data || {};
     S.inp.res3d.combos.forEach(c => {
@@ -4817,9 +4837,9 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
       let altTxt = '';
       if (agg.kind === 'ELEM') { const rw = RS.comboElemMap(agg, nm, 'raw', { skipMin: envM }).map, dk0 = RS.groupMax(rw, M, ['DECK']), bh0 = RS.groupMax(rw, M, bhG); altTxt = ' <span style="color:#666">[참고 · 평균 전 최대 : 무늬강판 ' + f(dk0.v, 1) + ' / BH-형강 ' + f(bh0.v, 1) + ' MPa]</span>'; }
       const gv = cm.found.length > 1 ? ' <span style="color:#666">[지배 하중 : 무늬강판 ' + (RS.governing(agg.loads, cm.found, dk.elem) || '-') + ' / BH-형강 ' + (RS.governing(agg.loads, cm.found, bh.elem) || '-') + ']</span>' : '';
-      info.push('· ' + c.id + ' ← ' + cm.found.join(', ') + ' : 무늬강판 ' + f(c.deck, 2) + ' MPa (요소 ' + dk.elem + '), BH-형강 ' + f(c.bh, 2) + ' MPa (' + (bh.group || '-') + ' 요소 ' + bh.elem + ')' + gv + altTxt);
+      if (altTxt || gv) info.push('· ' + c.id + ' :' + altTxt + gv);
     });
-    impBox().innerHTML = info.join('<br>');
+    impLog.s = info.join('<br>'); impLog.d = ''; impRender();
   }
   async function importDisp() {
     if (running) { toast('분석 중입니다. 잠시 기다려 주세요.'); return; }
@@ -4838,7 +4858,7 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
     finally { running = false; btn.disabled = false; }
   }
   function applyDisp(agg) {
-    syncCombos(S.inp); S.inp.res3d.data = S.inp.res3d.data || {}; const info = ['변위표 ' + f(agg.nRows, 0) + '행 · 하중명 ' + Object.keys(agg.loads).map(k => '<code>' + k + '</code>').join(', ')];
+    syncCombos(S.inp); S.inp.res3d.data = S.inp.res3d.data || {}; const info = [];
     const M = C.model;
     S.inp.res3d.combos.forEach(c => {
       const envM = impMode() === 'ENV', nm = impNames(c), dm = RS.dispMax(agg, nm);
@@ -4848,10 +4868,10 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
       const arr = new Array(M.nodes.length + 1).fill(null);
       Object.keys(agg.loads).filter(ln => RS.namesMatch(nm, ln)).forEach(ln => agg.loads[ln].forEach((v, n) => { if (n <= M.nodes.length && (arr[n] === null || Math.abs(v) > Math.abs(arr[n]))) arr[n] = Math.round(v * 1000) / 1000; }));
       (S.inp.res3d.data[c.id] = S.inp.res3d.data[c.id] || {}).disp = arr;
-      info.push('· ' + c.id + ' ← ' + dm.found.join(', ') + ' : 최대 DZ = ' + f(dm.v, 3) + ' mm (절점 ' + dm.node + (dm.found.length > 1 ? ', 지배 하중 ' + (RS.governing(agg.loads, dm.found, dm.node, true) || '-') : '') + ')');
+      if (dm.found.length > 1) info.push('· ' + c.id + ' : 처짐 지배 하중 ' + (RS.governing(agg.loads, dm.found, dm.node, true) || '-'));
     });
-    { const b = impBox(); b.innerHTML = (b.innerHTML ? b.innerHTML + '<br>' : '') + info.join('<br>'); }
-    changed(true); buildComboTable();
+    impLog.d = info.join('<br>');
+    changed(true); buildComboTable(); impRender();
   }
   function buildComboTable() {
     const box = $('#comboTable'); if (!box) return; box.innerHTML = '';
@@ -5088,7 +5108,7 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
     box.appendChild(h('div', { class: 'cvframe' }, host,
       h('div', { class: 'cvbar' }, vb('등각', 'iso'), vb('평면(위)', 'top'), vb('정면', 'front'), vb('측면', 'side'), vb('아래', 'bottom'), h('button', { class: 'btn sm', text: '초기화', onclick: () => v && v.reset() })),
       h('div', { class: 'cvhint', text: '왼쪽 드래그 = 회전 · 휠 = 확대/축소 · 오른쪽(또는 Shift) 드래그 = 이동 · 더블클릭 = 초기화' })));
-    v = RS.createViewer(document, host, M, sp.values, Object.assign({}, sp.o, { title: srcTitle(sp.o.title, c, kind), height: 640, cam: camStore[kind], onCam: cam => { camStore[kind] = cam; } }));
+    v = RS.createViewer(document, host, M, sp.values, Object.assign({}, sp.o, { badge: srcBadge(c, kind), height: 640, cam: camStore[kind], onCam: cam => { camStore[kind] = cam; } }));
     cvState.key = key; cvState.refs = [M, d.elem, d.node, d.disp]; cvState.v = v; cvState.box = box;
   }
 
