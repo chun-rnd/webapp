@@ -1950,7 +1950,7 @@ pre.pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;pad
     /* ---------- 3. 3D 구조해석 ---------- */
     const M = S.model, V = S.valid;
     const cbs = ((inp.res3d && inp.res3d.combos) || []).filter(c => c.src === 'wasm' || c.src === 'import' || c.src === 'mixed' || c.srcS || c.srcD), srcOf = (c, k) => c[k] || (c.src === 'wasm' ? 'wasm' : c.src === 'import' ? 'midas' : null), lab = c => { const a = srcOf(c, 'srcS'), b = srcOf(c, 'srcD'), n = x => x === 'wasm' ? 'DEKSA' : 'MIDAS Civil'; return a === b || !a || !b ? n(a || b) : '응력 ' + n(a) + ' / 변위 ' + n(b); }, all = cbs.reduce((r, c) => r.concat([srcOf(c, 'srcS'), srcOf(c, 'srcD')]), []).filter(Boolean), hasW = all.includes('wasm'), hasM = all.includes('midas');
-    const PGM = hasW && !hasM ? 'DEKSA (Deck Shell Analysis)' : hasW ? 'MIDAS Civil · DEKSA (Deck Shell Analysis) 병용' : 'MIDAS Civil', PGMS = hasW && !hasM ? 'DEKSA' : hasW ? 'MIDAS Civil · DEKSA' : 'MIDAS Civil', MIXN = hasW && hasM ? ' [하중 조합별 : ' + cbs.map(c => c.id + ' ' + lab(c)).join(', ') + ']' : '';
+    const PGM = hasW && !hasM ? 'DEKSA (Deck Element Kernel for Structural Analysis)' : hasW ? 'MIDAS Civil · DEKSA (Deck Element Kernel for Structural Analysis) 병용' : 'MIDAS Civil', PGMS = hasW && !hasM ? 'DEKSA' : hasW ? 'MIDAS Civil · DEKSA' : 'MIDAS Civil', MIXN = hasW && hasM ? ' [하중 조합별 : ' + cbs.map(c => c.id + ' ' + lab(c)).join(', ') + ']' : '';
     h1('3. 3D 구조해석');
     h2('3.1 단면제원 및 모델링');
     p('해석 프로그램 : ' + PGM + MIXN + '  (판요소 모델, 단위 N·mm).  부재별 두께와 요소 구성은 아래와 같다.');
@@ -3471,7 +3471,7 @@ s2:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFB
       ${tip('응력표·변위표 모두 <b>같은 하중명 기준</b>으로 가져와야 합니다. 응력 단위는 MPa(N/mm²), 변위는 mm이므로 MIDAS 단위를 N, mm로 둔 상태에서 가져오세요.')}`],
 
     ['res', '4. 3D 결과 입력 · 판정', () => `
-      <h4>DEKSA 구조해석 (Deck Shell Analysis · WASM 기반 유한요소 해석 엔진 탑재)</h4>
+      <h4>DEKSA 구조해석 (Deck Element Kernel for Structural Analysis · WASM 기반 유한요소 해석 엔진 탑재)</h4>
       <p>MIDAS 없이도 이 PC 안에서 바로 3D 해석 결과를 얻는 기능입니다. 4번 탭 맨 위 <b>DEKSA 해석 실행</b> 버튼을 누르면 새 창이 열리지 않고 화면 뒤에서 DEKSA(4절점 쉘 해석기, WebAssembly)가 현재 3D 모델과 하중 조합(LCB)을 해석하고, 응력(Avg. Nodal Von-Mises)과 수직변위를 아래 표·Contour·판정에 그대로 반영합니다. 모델 데이터는 PC 밖으로 나가지 않습니다.</p>
       <ul class="mn-ul">
         <li>판요소 종류는 3번 탭의 <b>w/ Drilling DOF</b> 체크를 따릅니다(체크 시 Allman 드릴링 요소).</li>
@@ -4579,14 +4579,14 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
 
   /* =====================  탭 4 : 3D 결과  ===================== */
   const SLOTS = [['deck', '무늬강판 응력 Contour'], ['bh', 'BH-형강 응력 Contour'], ['defl', '수직변위 Contour']];
-  /* =====  DEKSA (Deck Shell Analysis) : 내장 WASM 쉘 해석기를 숨은 페이지(iframe)에서 돌려 결과를 받아옴 (새 창 없음 · PC 안에서만 계산)  ===== */
+  /* =====  DEKSA (Deck Element Kernel for Structural Analysis) : 내장 WASM 쉘 해석기를 숨은 페이지(iframe)에서 돌려 결과를 받아옴 (새 창 없음 · PC 안에서만 계산)  ===== */
   let wasmLast = null, wasmBusy = false;
   /* 하중 조합 하나의 응력·변위가 어느 해석에서 왔는지(DEKSA / MIDAS 결과표) 종합 : 배지 · 계산서 표기용 */
   function srcOfCombo(c) { const w = [c.srcS, c.srcD].filter(Boolean); if (!w.length) return c.src; return w.every(x => x === 'wasm') ? 'wasm' : w.every(x => x === 'midas') ? 'import' : 'mixed'; }
   const wasmSig = () => JSON.stringify(Object.assign({}, S.inp, { res3d: null }));
   const wasmFresh = () => !!wasmLast && wasmLast.sig === wasmSig();
   function buildPre() {
-    return card('DEKSA 구조해석 (WASM 기반 유한요소 해석 엔진 탑재)', 'DEKSA (Deck Shell Analysis)가 현재 3D 모델과 하중 조합(LCB)을 바로 해석해 응력·수직변위 결과를 가져옵니다. 별도 창은 열리지 않고 화면 뒤에서 실행되며, MIDAS를 거치지 않는 자체 해석입니다. 선형 정적 · 4절점 쉘(DKMQ) · 하중은 절점 등가하중으로 환산하여 적용하며, 응력은 MIDAS Avg. Nodal Von-Mises와 같은 방식으로 집계합니다. 판요소 종류(w/ Drilling DOF 체크)는 3D 모델 · MCT 탭의 설정을 따릅니다.',
+    return card('DEKSA 구조해석 (WASM 기반 유한요소 해석 엔진 탑재)', 'DEKSA(Deck Element Kernel for Structural Analysis)는 현재 3D 모델과 하중 조합(LCB)을 즉시 해석해 응력과 수직변위 결과를 도출하는 자체 구조해석 커널입니다. 선형 정적 · 4절점 쉘(DKMQ) · 하중은 절점 등가하중으로 환산하여 적용하며, 응력은 MIDAS Avg. Nodal Von-Mises와 같은 방식으로 집계합니다. 판요소 종류(w/ Drilling DOF 체크 여부)는 3D 모델·MCT 탭의 설정을 따릅니다.',
       h('div', { class: 'row rowpg' },
         h('button', { class: 'btn primary', id: 'btnWasm', text: 'DEKSA 해석 실행', onclick: runWasm }),
         h('button', { class: 'btn', id: 'btnWasmX', text: '취소', hidden: true, onclick: () => { WasmBridge.cancel(); } }),
@@ -4630,7 +4630,7 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
       });
       progSet(pg, 97, '결과 집계 중'); await frame();
       const agg = PRE.aggregate(built, res);
-      agg.stress.basis = 'DEKSA (Deck Shell Analysis) · 절점 평균(Avg. Nodal) Von-Mises';
+      agg.stress.basis = 'DEKSA (Deck Element Kernel for Structural Analysis) · 절점 평균(Avg. Nodal) Von-Mises';
       const sec = (performance.now() - t0) / 1000, M = built.M, neq = res[0] ? res[0].neq : 0;
       wasmLast = { stress: agg.stress, disp: agg.disp, sig: wasmSig(), meta: { nodes: M.nodes.length, elems: M.elems.length, neq, allman, n, sec, thread: WasmBridge.mode() === 'worker', missing: built.jobs.filter(j => j.missing.length).map(j => [j.id, j.missing.join(', ')]) } };
       applyWasm();
