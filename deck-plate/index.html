@@ -121,6 +121,7 @@ svg.vfig{max-width:100%;height:auto;display:block;margin:0 auto}
 .vt{font:11px "Malgun Gothic","Apple SD Gothic Neo",sans-serif;fill:var(--ink)}
 .refnote{margin:8px 2px 0;color:var(--mute);font-size:12px}
 .sub{margin:0 0 12px 13px;color:var(--mute);font-size:12.5px}
+.sub{text-align:justify;word-break:break-all;line-break:anywhere}.paper .sub,.card.front>.sub{text-align:left;word-break:normal;line-break:auto}
 .matgrid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1.6fr);gap:10px 30px;margin:10px 0}
 .matleft{grid-column:1;grid-row:1/4;display:grid;grid-template-rows:subgrid;gap:10px 0}.matgrades{grid-row:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px}.matnums{grid-row:2/4;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:subgrid;column-gap:16px}
 .matgrid>.fld{grid-column:2;grid-row:var(--r)}
@@ -4619,6 +4620,7 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
       h('div', { id: 'wpInfo', class: 'info' }, (setTimeout(() => { if (wasmLast && wasmLast.meta && wasmFresh()) { wpSkeleton(); renderWasmSum(); } }, 0), null)));
   }
   /* DEKSA 결과 반영 : 응력·변위 집계를 3D 결과에 적용하고, 요약(상태·하중별 판정·지배 하중·모델 정보)을 DEKSA 카드에 표시 (MIDAS 카드와 같은 형식) */
+  function resetWasm() { wasmLast = null; const b = $('#wpInfo'); if (b) b.innerHTML = ''; progHide('pgWasm', 0); }
   function wpSkeleton() { const b = $('#wpInfo'); if (!b) return; b.innerHTML = '<div id="wpHead"></div>'; }
   function applyWasm() {
     wpSkeleton(); const ii = $('#impInfo'); if (ii) ii.innerHTML = '';
@@ -4794,7 +4796,10 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
   /* ---------- 결과 요약 (MIDAS 가져오기 · DEKSA 해석 공통) : 상태 한 줄 + 하중별 결과·판정표 + 지배 하중 ---------- */
   let impHidden = false; const impLog = { s: '', d: '' };
   function sumHtml(label, extra) {
-    const c3 = E.check3D(S.inp), al = c3.al, da = c3.defl.da, cb = S.inp.res3d.combos, sub = 'color:#617089;font-size:13px;font-weight:400';
+    // MIDAS 카드: DEKSA 값(srcS/srcD === 'wasm')은 가리고 MIDAS로 가져온 값만 표시
+    let inp0 = S.inp; const onlyM = extra && extra.only === 'midas';
+    if (onlyM) inp0 = Object.assign({}, S.inp, { res3d: Object.assign({}, S.inp.res3d, { combos: S.inp.res3d.combos.map(c => { const m = Object.assign({}, c); if (c.srcS === 'wasm') { m.deck = null; m.bh = null; m.deckElem = null; m.bhElem = null; } if (c.srcD === 'wasm') { m.defl = null; m.deflNode = null; } return m; }) }) });
+    const c3 = E.check3D(inp0), al = c3.al, da = c3.defl.da, cb = inp0.res3d.combos, sub = 'color:#617089;font-size:13px;font-weight:400';
     const okc = b => b === null || b === undefined ? '' : b ? 'ok' : 'ng', okt = b => b === null || b === undefined ? '-' : b ? 'O.K' : 'N.G';
     const dOK = r => r.defl === null || r.defl === undefined ? null : Math.abs(r.defl) < da, dSF = r => r.defl ? da / Math.abs(r.defl) : null;
     const rowOK = r => { const q = [r.deckOK, r.bhOK, dOK(r)]; return q.some(x => x === null) ? null : q.every(Boolean); };
@@ -4811,16 +4816,16 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
   }
   function impRender() {
     if (impHidden) return; const box = $('#impInfo'); if (!box) return;
-    const cb = S.inp.res3d.combos, any = cb.some(c => (c.deck !== null && c.deck !== undefined) || (c.defl !== null && c.defl !== undefined));
+    const cb = S.inp.res3d.combos, any = cb.some(c => (c.srcS !== 'wasm' && c.deck !== null && c.deck !== undefined) || (c.srcD !== 'wasm' && c.defl !== null && c.defl !== undefined));
     const logs = [impLog.s, impLog.d].filter(Boolean).join('<br>');
-    box.innerHTML = (any ? sumHtml('MIDAS 결과 반영').join('<br>') + (logs ? '<br><br>' : '') : '') + logs;
+    box.innerHTML = (any ? sumHtml('MIDAS 결과 반영', { only: 'midas' }).join('<br>') + (logs ? '<br>' : '') : '') + logs;
   }
   function applyStress() {
     const agg = stressCache.agg, M = C.model || MC.buildModel(S.inp), info = [];
     const bhG = Object.keys(S.inp.res3d.bhGroups).filter(k => S.inp.res3d.bhGroups[k]);
     if (agg.maxElem > M.elems.length) info.push('<span class="bad">⚠ 표의 최대 요소번호(' + agg.maxElem + ')가 현재 모델 요소수(' + M.elems.length + ')보다 큽니다. 다른 모델의 결과이거나 입력값이 바뀌었는지 확인하세요.</span>');
     if (agg.conn && agg.conn.n && agg.conn.bad) info.push('<span class="bad">⚠ 표의 (요소, 절점) 조합 ' + f(agg.conn.n, 0) + '건 중 ' + f(agg.conn.bad, 0) + '건(' + f(agg.conn.bad / agg.conn.n * 100, 1) + '%)이 현재 모델의 요소 구성과 다릅니다. 메쉬(분할)가 다른 모델의 결과이거나 입력값이 바뀐 경우입니다. Contour·최대값이 맞지 않을 수 있으니 3D 모델 · MCT를 다시 내보내 해석한 결과표인지 확인하세요.</span>');
-    info.push('<b>표 종류 자동 인식</b> : ' + agg.basis + (agg.consistent !== null && agg.kind === 'AVG' ? ' <span style="color:#666">(절점 공유 요소 ' + f(agg.multi, 0) + '건 중 ' + f(agg.consistent * 100, 1) + '% 값 일치)</span>' : ''));
+    if (agg.kind !== 'AVG' || (agg.consistent !== null && agg.consistent < 0.999)) info.push('<b>표 종류 자동 인식</b> : ' + agg.basis + (agg.consistent !== null && agg.kind === 'AVG' ? ' <span style="color:#666">(절점 공유 요소 ' + f(agg.multi, 0) + '건 중 ' + f(agg.consistent * 100, 1) + '% 값 일치)</span>' : ''));
     (agg.warn || []).forEach(w => info.push('<span class="warn">※ ' + w + '</span>'));
     syncCombos(S.inp); S.inp.res3d.data = S.inp.res3d.data || {};
     S.inp.res3d.combos.forEach(c => {
@@ -5169,7 +5174,16 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
     S.inp = E.defaults(); syncCombos(S.inp); S.user.imgs = {}; stressCache.agg = null; stressCache.disp = null;
     rebuildAll(); showTab('cond'); toast('새로 시작 : 기본 조건으로 초기화했습니다');
   }
-  function resetResults() { S.inp.res3d.combos.forEach(c => { c.deck = c.bh = c.defl = null; c.src = null; }); S.inp.res3d.data = {}; S.inp.res3d.stash = {}; S.user.imgs = {}; stressCache.agg = null; changed(true); buildComboTable(); toast('3D 결과 초기화'); }
+  function resetResults() {
+    if (typeof wasmBusy !== 'undefined' && wasmBusy) { toast('DEKSA 해석 중입니다. 취소하거나 끝난 뒤 다시 눌러 주세요.'); return; }
+    S.inp.res3d.combos.forEach(c => { c.deck = c.bh = c.defl = null; c.src = null; c.deckElem = c.bhElem = c.bhGroup = c.deflNode = null; delete c.srcS; delete c.srcD; });
+    S.inp.res3d.data = {}; S.inp.res3d.stash = {}; S.user.imgs = {}; stressCache.agg = null;
+    /* MIDAS 결과표 입력·분석 정보와 DEKSA 해석 결과도 함께 지움 */
+    impLog.s = impLog.d = ''; impHidden = false; const ib = $('#impInfo'); if (ib) ib.innerHTML = '';
+    if ($('#taStress')) clearTable('taStress'); if ($('#taDisp')) clearTable('taDisp');
+    if (typeof resetWasm === 'function') resetWasm();
+    changed(true); buildComboTable(); toast('3D 결과 초기화 (DEKSA 해석 · MIDAS 결과표 포함)');
+  }
 
   function rebuildAll() {
     recalc(); persist(); const main = $('#main'); main.innerHTML = '';
