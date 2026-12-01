@@ -274,7 +274,6 @@ pre.pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;pad
  */
 (function (root) {
   'use strict';
-  const CRANE_PARTIAL = false;     // 크레인 접지 길이가 지간장보다 짧으면 접지 길이만큼만 재하 (2.99 m 전용 계산서만 적용 · 1.99 m 계산서는 build 시 false)
 
   /* ---------- 유틸 ---------- */
   const round = (x, n) => { const f = Math.pow(10, n || 0); return Math.round((x + Number.EPSILON * Math.sign(x)) * f) / f; };
@@ -356,7 +355,7 @@ pre.pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;pad
         crawler: { use: true, name: '크롤러 크레인',   W: 289, f: 0.85, a: 2.88, b: 0.6 },   // 궤도면적 = a × b (m),
         truckCr: { use: true, name: '트럭 크레인',      W: 450, f: 0.70, padB: 1, padL: 2 },
         mix:     { use: true, name: '레미콘',          W: 300, f2: 0.25 },
-        db24:    { use: true, name: 'KL-510',           W: 240, f: 0.40, ca: 0.2309, cb: 0.5773, ax2: { on: false, d1: 3.6, s: 1.2, d3: 7.2, wb: 1.8, lane: 3.0, kml: 0.9 } },   // ax2 : 축간거리(전륜-중륜1 d1 · 중륜1-2 s · 중륜2-후륜 d3, m)와 윤간거리 wb 로 지간장 안에 동시에 올라가는 축 · 바퀴를 자동 판별 (KDS 24 12 21 4.3.1.3 그림 4.3-1) : ① 차량 평행(길이 방향) 중륜 1·2 동시 재하 , ② 차량 직교(폭 방향) 후륜 좌우 2바퀴 동시 재하
+        db24:    { use: true, name: 'KL-510',           W: 240, f: 0.40, ca: 0.2309, cb: 0.5773 },
         work:    { use: false, name: '작업하중(크롤러 크레인 152.6ton)', P: 1526, f2D: 0.85, f1: 0.75, area1: 8.155, area2: 1.2 },
         psm:     { use: false, name: 'PSM 거더 캐리어', type: '등분포하중', P2D: 360, k2D: 1.1, pa: 0.72, pb: 1.1, ta: 0.2, tb: 0.2 },
         psmX:    []        // 추가하중 세트(+ 버튼) : psm과 같은 항목 { name, type, P2D, k2D, pa, pb }
@@ -451,32 +450,8 @@ pre.pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;pad
   /* ---------- 2.2 설계하중 (2D) ---------- */
   /* KL-510 2축 재하 (차량이 지간 방향으로 진행할 때) : 지간장 L ≥ Lmin 이면 축중 135 kN 2축(간격 1.2 m)이 복공판 위에 동시 재하
      r = 2축 축하중 / 후륜 축하중 (135 / 192), s = 축간거리 (m) */
-  /* 표준트럭 후륜 바퀴 1개 하중(kN, 충격 제외) : 2.99 m 전용판은 후륜 축하중 ÷ 2 (전륜 · 중륜 · 후륜 축하중 입력), 그 외에는 재하계수 × 총중량 */
-  function db24Wheel(d) { return +d.axR > 0 ? d.axR / 2 : d.f * d.W; }
-  function ax2Cfg(inp) {
-    const d = ((inp.loads || {}).db24 || {}).ax2 || {}, num_ = (v, dv) => (v === '' || v === null || v === undefined || !isFinite(+v) ? dv : +v), pos_ = (v, dv) => { const x = num_(v, dv); return x > 0 ? x : dv; };
-    const d24 = (inp.loads || {}).db24 || {}, hasAx = +d24.axR > 0 && +d24.axM > 0, r = hasAx ? d24.axM / d24.axR : 135 / 192, rf = hasAx && +d24.axF > 0 ? d24.axF / d24.axR : 0.25, d1 = pos_(d.d1, 3.6), s = pos_(d.s, 1.2), d3 = pos_(d.d3, 7.2), wb = pos_(d.wb, 1.8), lane = pos_(d.lane, 3.0), kml = num_(d.kml, 0.9), Lm = inp.sec.L / 100, on = d.on !== false, E_ = 1e-9, sAdj = lane - wb;
-    // r : 중륜 축하중 ÷ 후륜 축하중 = 135 / 192 (KL-510 축하중 고정비 — 후륜 바퀴 하중에 곱해 중륜 바퀴 하중을 구함)
-    // 인접 차로 트럭 2대(차량 직교) : 재하차로 폭(3.0 m) 안에 윤간거리가 들어가므로 두 트럭의 안쪽 바퀴 간격 = 차로폭 - 윤간거리 (1.2 m), 다차로재하계수(KDS 24 12 21 표 4.3-1, 2차로 0.9) 적용
-    return { on, r, rf, d1, s, d3, wb, lane, kml: kml > 0 && kml <= 1 ? kml : 0.9, sAdj, Lm, active: on && s <= Lm + E_, activeW: on && wb <= Lm + E_, activeA: on && sAdj > 0 && sAdj <= Lm + E_, otherFit: on && (d1 <= Lm + E_ || d3 <= Lm + E_) };   // otherFit : 전륜-중륜1 · 중륜2-후륜 도 지간 안에 들어오는 경우(자동 검토 대상 아님 → 경고)
-  }
-  /* 같은 크기 P 두 개(간격 s)가 단순보(지간 L)에 재하될 때 : 최대 모멘트(최대 모멘트 위치 탐색) · 최대 전단(지점) · 중앙 처짐 계수 */
-  function pairAct(P, L, s) {
-    let M = 0, xm = 0; const N = 4000;
-    for (let i = 0; i <= N; i++) {
-      const x1 = (L - s) * i / N, x2 = x1 + s, RA = P * ((L - x1) + (L - x2)) / L, RB = 2 * P - RA;
-      const m1 = RA * x1, m2 = RB * (L - x2); if (m1 > M) { M = m1; xm = x1; } if (m2 > M) { M = m2; xm = x1; }
-    }
-    const a = (L - s) / 2;
-    return { M, xm, V: P * (2 * L - s) / L, a, dk: 2 * P * a * (3 * L * L - 4 * a * a) / 48 };      // dk / EI = 중앙 처짐 (단위계 일치 필요)
-  }
-
-  /* 최대 모멘트 위치 : 두 바퀴(간격 s)의 첫 바퀴 위치 x1 (지점 기준, m). half = 바퀴 접지면의 지간 방향 반길이 (m) — 접지면이 복공판 밖으로 나가지 않도록 위치 보정 (clamp) */
-  function pairMaxPos(L, s, half) {
-    let x1 = pairAct(1, L, s).xm; const x0 = x1;
-    if (x1 < half) x1 = half; if (x1 + s + half > L) x1 = L - s - half;
-    return { x1, x0, clamped: Math.abs(x1 - x0) > 1e-9 };
-  }
+  
+  function db24Wheel(d) { return d.f * d.W; }
   function loads2D(inp, sc) {
     const s = inp.sec, l = inp.loads, im = impact(inp), i1 = 1 + im.adopt;
     const Lmm = s.L * 10, Lm = s.L / 100;
@@ -505,11 +480,13 @@ pre.pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;pad
     const dumpMix = { label: dmLabel, use: lf.dump || lf.mix, Pmax, P: T87, M: T87 * Lm / 4, V: T87, kind: 'point' };
 
     const crw = crW * i1;
-    const crA = CRANE_PARTIAL ? Math.min(+l.crawler.a || Lm, Lm) : Lm, crPart = crA < Lm - 1e-9;       // 재하 길이 a (접지 길이, 지간장 초과 시 지간장)
-    const crawler = { label: '크롤러 크레인', use: lf.crawler, P: crP, wm2: crWm2, bEff: crBe, w0: crW, w: crw, aEff: crA, part: crPart, M: round(crPart ? crw * crA / 8 * (2 * Lm - crA) : crw * Lm * Lm / 8, 3), V: round(crPart ? crw * crA / 2 : crw * Lm / 2, 3), kind: 'udl' };
+    
+    const crawler = { label: '크롤러 크레인', use: lf.crawler, P: crP, wm2: crWm2, bEff: crBe, w0: crW, w: crw, M: round(crw * Lm * Lm / 8, 3), V: round(crw * Lm / 2, 3), kind: 'udl' };
+    
     const tcw = tcW * i1;
-    const tcL = CRANE_PARTIAL ? Math.min(+l.truckCr.padL || Lm, Lm) : Lm, tcPart = tcL < Lm - 1e-9;
-    const truckCr = { label: '트럭 크레인', use: lf.truckCr, P: tcP, area: tcA, bEff: tcBe, wm2: tcWm2, w0: tcW, w: tcw, aEff: tcL, part: tcPart, M: round(tcPart ? tcw * tcL / 8 * (2 * Lm - tcL) : tcw * Lm * Lm / 8, 3), V: round(tcPart ? tcw * tcL / 2 : tcw * Lm / 2, 3), kind: 'udl' };
+    
+    const truckCr = { label: '트럭 크레인', use: lf.truckCr, P: tcP, area: tcA, bEff: tcBe, wm2: tcWm2, w0: tcW, w: tcw, M: round(tcw * Lm * Lm / 8, 3), V: round(tcw * Lm / 2, 3), kind: 'udl' };
+    
 
     const dbP = db24Wheel(l.db24);
     const Pf = dbP * i1;
@@ -533,30 +510,7 @@ pre.pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;pad
       return { src: it, label: it.name, type: 'udl', pa, pb, a, b, p, w, W: w * a, M, V, clipL: pa > Lm, clipB: pb > Bm, Bm, kind: 'psm' };
     });
     const psm = psms[0] || null;
-    const ax = ax2Cfg(inp), P2 = dbP * ax.r * i1, pa2 = ax.active ? pairAct(P2, Lm, ax.s) : null;
-    const db2 = { label: '표준트럭(KL-510) 2축', use: !!(lf.db24 && ax.active), P0: dbP * ax.r, P: P2, s: ax.s, r: ax.r, M: pa2 ? pa2.M : 0, V: pa2 ? pa2.V : 0, xm: pa2 ? pa2.xm : 0, a: pa2 ? pa2.a : 0, kind: 'pair' };
-    const pa3 = ax.activeW ? pairAct(Pf, Lm, ax.wb) : null;       // 폭 방향(차량 직교) : 후륜 좌우 2바퀴 (윤간거리 wb, 바퀴 1개 = Pf)
-    const db3 = { label: '표준트럭(KL-510) 후륜 좌우 2바퀴', use: !!(lf.db24 && ax.activeW), P: Pf, s: ax.wb, M: pa3 ? pa3.M : 0, V: pa3 ? pa3.V : 0, xm: pa3 ? pa3.xm : 0, a: pa3 ? pa3.a : 0, kind: 'pair' };
-    const pa4 = ax.activeA ? pairAct(Pf * ax.kml, Lm, ax.sAdj) : null;       // 폭 방향(차량 직교) : 인접 차로 트럭 2대의 안쪽 바퀴 (간격 = 차로폭 - 윤간거리, 바퀴 1개 = Pf × 다차로재하계수)
-    const db4 = { label: '표준트럭(KL-510) 인접 차로 2대', use: !!(lf.db24 && ax.activeA), P0: dbP * ax.kml, P: Pf * ax.kml, k: ax.kml, s: ax.sAdj, M: pa4 ? pa4.M : 0, V: pa4 ? pa4.V : 0, xm: pa4 ? pa4.xm : 0, a: pa4 ? pa4.a : 0, kind: 'pair' };
-    /* 다축·좌우 바퀴 재하 : ①~⑥ Case 를 각각 계산 (xs = 지지점에서 바퀴까지 거리, 처짐은 이 위치 기준 중앙 처짐 / 모멘트는 하중 위치를 움직여 구한 최대값, 전단은 바퀴 1개가 지점에 놓일 때) */
-    let klc = null;
-    if (lf.db24 && ax.on) {
-      klc = [];
-      const Ls = Lm, Mpos = (P, xs) => { const RA = xs.reduce((a_, x) => a_ + P * (Ls - x) / Ls, 0); let M_ = 0; xs.forEach(xj => { let m = RA * xj; xs.forEach(xi => { if (xi < xj) m -= P * (xj - xi); }); if (m > M_) M_ = m; }); return M_; };
-      const mk = (no, sym, label, P, s_, xs, V_, ref, pa_) => klc.push({ no, sym, label, P, P0: P / i1, s: s_, n: xs.length, xs, M: ref === 'max' ? pa_.M : Mpos(P, xs), V: V_, xm: pa_ ? pa_.xm : Ls / 2, a: pa_ ? pa_.a : 0, ref, Mmax: pa_ ? pa_.M : null });
-      const mx = (P, s_, pa_) => [pa_.xm, pa_.xm + s_];                       // 최대 모멘트 위치 : 최대 모멘트 탐색에서 얻은 첫 바퀴 위치
-      mk(1, '①', '길이 방향(차량 평행) · 후륜 1바퀴', Pf, 0, [Ls / 2], Pf, 'pt');
-      if (ax.active) mk(3, '③', '길이 방향 · 중륜 1·2 · 지간 중앙 대칭', P2, ax.s, [(Ls - ax.s) / 2, (Ls + ax.s) / 2], pa2.V, 'pair', pa2);
-      mk(2, '②', '폭 방향(차량 직교) · 후륜 1바퀴', Pf, 0, [Ls / 2], Pf, 'pt');
-      if (ax.activeW) mk(5, '⑤', '폭 방향 · 후륜 좌우 2바퀴 · 지간 중앙 대칭', Pf, ax.wb, [(Ls - ax.wb) / 2, (Ls + ax.wb) / 2], pa3.V, 'pair', pa3);
-      if (ax.activeA) mk(7, '⑦', '폭 방향 · 인접 차로 2대 (다차로) · 지간 중앙 대칭', Pf * ax.kml, ax.sAdj, [(Ls - ax.sAdj) / 2, (Ls + ax.sAdj) / 2], pa4.V, 'pair', pa4);
-      if (ax.active) mk(4, '④', '길이 방향 · 중륜 1·2 · 최대 모멘트 위치', P2, ax.s, mx(P2, ax.s, pa2), pa2.V, 'max', pa2);
-      if (ax.activeW) mk(6, '⑥', '폭 방향 · 후륜 좌우 2바퀴 · 최대 모멘트 위치', Pf, ax.wb, mx(Pf, ax.wb, pa3), pa3.V, 'max', pa3);
-      if (ax.activeA) mk(8, '⑧', '폭 방향 · 인접 차로 2대 (다차로) · 최대 모멘트 위치', Pf * ax.kml, ax.sAdj, mx(Pf, ax.sAdj, pa4), pa4.V, 'max', pa4);
-    }
-    if (klc) klc.sort((a_, b_) => a_.no - b_.no);
-    out.live = { dumpMix, crawler, truckCr, db24, db2, db3, db4, klc, work, psm, psms };
+    out.live = { dumpMix, crawler, truckCr, db24, work, psm, psms };
 
     const Mc = [], Vc = [], names = [];
     const addC = (nm, M_, V_) => { names.push(nm); Mc.push(M_); Vc.push(V_); };
@@ -565,14 +519,9 @@ pre.pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;pad
     });
     if (crawler.use) addC('크롤러 크레인', crawler.M, crawler.V);
     if (truckCr.use) addC('트럭 크레인', truckCr.M, truckCr.V);
-    if (klc) klc.forEach(c => addC('KL-510 ' + c.sym, c.M, c.V));
-    else {
-      if (db24.use) addC('KL-510', db24.M, db24.V);
-      if (db2.use) addC('KL-510 (2축)', db2.M, db2.V);
-      if (db3.use) addC('KL-510 (후륜 좌우)', db3.M, db3.V);
-      if (db4.use) addC('KL-510 (인접 차로 2대)', db4.M, db4.V);
-    }
-    if (work.included) addC('작업하중', work.M, work.V);
+    
+    if (db24.use) addC('KL-510', db24.M, db24.V);
+        if (work.included) addC('작업하중', work.M, work.V);
     psms.forEach(p => addC(p.label, p.M, p.V));
     out.Ml = Mc.length ? Math.max.apply(null, Mc) : 0; out.Vl = Vc.length ? Math.max.apply(null, Vc) : 0;
     // 지배 케이스 이름
@@ -631,18 +580,11 @@ pre.pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;pad
     const wd = D.wself;
     const d_dead = 5 * wd * Math.pow(Lmm, 4) / (384 * EI);
     const wl = Math.max(ld.live.crawler.use ? ld.live.crawler.w : 0, ld.live.truckCr.use ? ld.live.truckCr.w : 0);
-    const crD = c => (c.use ? (c.part ? (c.w * c.aEff) * 1000 * (8 * Math.pow(ld.Lm, 3) - 4 * ld.Lm * c.aEff * c.aEff + Math.pow(c.aEff, 3)) * 1e9 / (384 * EI) : 5 * c.w * Math.pow(Lmm, 4) / (384 * EI)) : 0);
-    const d_live1 = (ld.live.crawler.part || ld.live.truckCr.part) ? Math.max(crD(ld.live.crawler), crD(ld.live.truckCr)) : 5 * wl * Math.pow(Lmm, 4) / (384 * EI);
+    const d_live1 = 5 * wl * Math.pow(Lmm, 4) / (384 * EI);
     const d1 = d_dead + d_live1;
     const Pp = Math.max(ld.live.dumpMix.use ? ld.live.dumpMix.P : 0, ld.live.db24.use ? ld.live.db24.P : 0);
     const d_live2pt = Pp * 1000 * Math.pow(Lmm, 3) / (48 * EI);
-    const db2 = ld.live.db2, db3 = ld.live.db3, db4 = ld.live.db4, d_pair = db2.use ? 1000 * pairAct(db2.P, Lmm, db2.s * 1000).dk / EI : null, d_wid = db3.use ? 1000 * pairAct(db3.P, Lmm, db3.s * 1000).dk / EI : null, d_adj = db4 && db4.use ? 1000 * pairAct(db4.P, Lmm, db4.s * 1000).dk / EI : null;
-    const klc = ld.live.klc, klcD = klc ? klc.map(c => Object.assign({}, c, { dL: 1000 * c.xs.reduce((a_, x) => { x *= 1000; const xe = Math.min(x, Lmm - x); return a_ + c.P * xe * (3 * Lmm * Lmm - 4 * xe * xe) / 48; }, 0) / EI })) : null;
-    const cand = klcD ? klcD.map(c => ['k' + c.no, c.dL]) : [['pt', d_live2pt], ['pair', d_pair], ['wid', d_wid], ['adj', d_adj]].filter(x => x[1] !== null);
-    const gov = cand.length ? cand.reduce((a, b) => (b[1] > a[1] ? b : a))[0] : 'pt';
-    const pairGov = gov === 'pair', widGov = gov === 'wid', adjGov = gov === 'adj', klcGov = klcD && /^k\d$/.test(gov) ? +gov.slice(1) : 0;
-    const dKl = klcD ? Math.max.apply(null, klcD.map(c => c.dL)) : 0, dPtOther = ld.live.dumpMix.use ? ld.live.dumpMix.P * 1000 * Math.pow(Lmm, 3) / (48 * EI) : 0;
-    const d_live2 = klcD ? Math.max(dKl, dPtOther) : pairGov ? d_pair : widGov ? d_wid : adjGov ? d_adj : d_live2pt;
+    const d_live2 = d_live2pt ;
     const d2 = d_dead + d_live2;
     let d3 = null, d_live3 = null, d3Item = null;
     ld.live.psms.forEach(p => {
@@ -653,7 +595,7 @@ pre.pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;pad
     if (d_live3 !== null) d3 = d_dead + d_live3;
     const dmax = Math.max(d1, d2, d3 === null ? 0 : d3);
     const da = round(Lmm / inp.limitDefl, 3);
-    const defl = { EI, d_dead, d_live1, d1, wl, d_live2, d_live2pt, d_pair, d_wid, d_adj, pairGov, widGov, adjGov, klcD, klcGov, d2, Pp, d_live3, d3, d3Item, dmax, da, SF: da / dmax, ok: da > dmax };
+    const defl = { EI, d_dead, d_live1, d1, wl, d_live2, d_live2pt, d2, Pp, d_live3, d3, d3Item, dmax, da, SF: da / dmax, ok: da > dmax };
     const all = { bendSF: Math.min(bend.deck.SF, bend.bh.SF), shearSF: shear.SF, deflSF: defl.SF };
     all.ok = bend.ok && shear.ok && defl.ok;
     return { sc, ld, al, bend, shear, defl, all };
@@ -694,7 +636,7 @@ pre.pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;pad
       return { src: it, label: it.name, point: pt, pa, pb, Pf, Pt, area, p: Pt / area, pClip: Pt / area, clipped: pb > Bm || pa > Lm, clipB: pb > Bm, clipL: pa > Lm };
     });
     const psm = psms[0] || null;
-    return { ax2: ax2Cfg(inp), lf, wheelOn: lf.dump || lf.mix || lf.db24, craneOn: lf.crawler, tcPt, im, i1, dumpP, mixP, dbP, crP, crWm2, tcP, tcA, tcWm2, Pmax, Pimp, patchA, wheelP, Wmax, craneP, wadd: inp.add.wadd, asph, psm, psms, Bm, Lm };
+    return { lf, wheelOn: lf.dump || lf.mix || lf.db24, craneOn: lf.crawler, tcPt, im, i1, dumpP, mixP, dbP, crP, crWm2, tcP, tcA, tcWm2, Pmax, Pimp, patchA, wheelP, Wmax, craneP, wadd: inp.add.wadd, asph, psm, psms, Bm, Lm };
   }
 
   /* ---------- 3.4/3.5 3D 결과 판정 ---------- */
@@ -738,7 +680,7 @@ pre.pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;pad
     const out = left.slice(); for (let i = left.length - 2; i >= 0; i--) out.push(L - left[i]); return out;
   }
   function diaT(inp) { return +inp.mct.diaT > 0 ? +inp.mct.diaT : inp.sec.tw * 10; }
-  const api = { ax2Cfg, pairAct, pairMaxPos, diaPos, diaSeg, diaN, diaT, round, fix, fmt, num, GRADES, FA_TABLE, SA_TABLE, THK_CLASS, thkClass, baseAllow, defaults, impact, bayCounts, section, loads2D, allowable, check2D, loads3D, check3D, useFlags, wheelOn, psmItems, newPsmItem, POINT_PATCH };
+  const api = { diaPos, diaSeg, diaN, diaT, round, fix, fmt, num, GRADES, FA_TABLE, SA_TABLE, THK_CLASS, thkClass, baseAllow, defaults, impact, bayCounts, section, loads2D, allowable, check2D, loads3D, check3D, useFlags, wheelOn, psmItems, newPsmItem, POINT_PATCH };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Engine = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -774,26 +716,6 @@ pre.pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;pad
     const list = [], X0 = inp.sec.L * 5, Y0 = inp.sec.B * 5;        // 재하 중심 입력값 = 복공판 중앙점(X0, Y0) 기준 상대 거리 → 모델 절대 좌표로 환산
     if (E.wheelOn(inp)) dbCases(inp).forEach(c => {
       const ax = X0 + c.cx, ay = Y0 + c.cy;
-      if (c.type === 2 && c.ax === 2) {        // 2축 재하 (차량 평행) : 축중 135 kN 2축 — 각 바퀴의 접지면은 같은 접지압이 되도록 √r 배 (면적 ∝ 하중), 중심은 축간거리 s 만큼 x 방향으로 벌림
-        const cfg = E.ax2Cfg(inp), sc = Math.sqrt(cfg.r), dx = La * sc, dy = Lb * sc, sx = cfg.s * 1000;
-        [-1, 1].forEach((sg, i) => { const px = ax + sg * sx / 2; list.push({ kind: 'DB', name: c.name, comb: c.comb, type: 2, ax: 2, axNo: i + 1, show: c.show, rx: c.cx + sg * sx / 2, ry: c.cy, cx: px, cy: ay, dx, dy, x0: px - dx / 2, x1: px + dx / 2, y0: ay - dy / 2, y1: ay + dy / 2 }); });
-        return;
-      }
-      if (c.type === 2 && c.ax === 5) {        // 중륜 1·2 : 최대 모멘트 위치 — 두 바퀴 중심이 지간 중앙에서 s/4 만큼 벗어난 배치 (바퀴 위치는 단순보 최대모멘트 탐색값)
-        const cfg = E.ax2Cfg(inp), sc = Math.sqrt(cfg.r), dx = La * sc, dy = Lb * sc, Lm_ = inp.sec.L / 100, xm = E.pairMaxPos(Lm_, cfg.s, dx / 2000).x1;
-        [0, 1].forEach(i => { const o = (xm + i * cfg.s - Lm_ / 2) * 1000, px = ax + o; list.push({ kind: 'DB', name: c.name, comb: c.comb, type: 2, ax: 5, axNo: i + 1, show: c.show, rx: c.cx + o, ry: c.cy, cx: px, cy: ay, dx, dy, x0: px - dx / 2, x1: px + dx / 2, y0: ay - dy / 2, y1: ay + dy / 2 }); });
-        return;
-      }
-      if (c.type === 1 && (c.ax === 6 || c.ax === 7)) {        // 후륜 좌우(6) · 인접 차로 2대(7) : 최대 모멘트 위치
-        const cfg = E.ax2Cfg(inp), s_ = c.ax === 6 ? cfg.wb : cfg.sAdj, kk = c.ax === 6 ? 1 : cfg.kml, Lm_ = inp.sec.L / 100, xm = E.pairMaxPos(Lm_, s_, Lb / 2000).x1;
-        [0, 1].forEach(i => { const o = (xm + i * s_ - Lm_ / 2) * 1000, px = ax + o; list.push({ kind: 'DB', name: c.name, comb: c.comb, type: 1, ax: c.ax, k: kk, axNo: i + 1, show: c.show, rx: c.cx + o, ry: c.cy, cx: px, cy: ay, dx: Lb, dy: La, x0: px - Lb / 2, x1: px + Lb / 2, y0: ay - La / 2, y1: ay + La / 2 }); });
-        return;
-      }
-      if (c.type === 1 && (c.ax === 2 || c.ax === 3 || c.ax === 4)) {        // 폭 방향 재하(차량 직교) 다륜 : ax2 = 후륜 좌우 2바퀴(윤간거리 wb, 중앙 대칭) / ax3 = 인접 차로 2대 대칭(간격 sAdj, ×kml) / ax4 = 인접 차로 2대 비대칭(한 바퀴 중앙, 다른 바퀴 −sAdj, ×kml) — 접지면은 후륜 그대로
-        const cfg = E.ax2Cfg(inp), offs = c.ax === 2 ? [-cfg.wb * 500, cfg.wb * 500] : c.ax === 3 ? [-cfg.sAdj * 500, cfg.sAdj * 500] : [0, -cfg.sAdj * 1000], kk = c.ax === 2 ? 1 : cfg.kml;
-        offs.forEach((o, i) => { const px = ax + o; list.push({ kind: 'DB', name: c.name, comb: c.comb, type: 1, ax: c.ax, k: kk, axNo: i + 1, show: c.show, rx: c.cx + o, ry: c.cy, cx: px, cy: ay, dx: Lb, dy: La, x0: px - Lb / 2, x1: px + Lb / 2, y0: ay - La / 2, y1: ay + La / 2 }); });
-        return;
-      }
       const dx = c.type === 1 ? Lb : La, dy = c.type === 1 ? La : Lb;
       list.push({ kind: 'DB', name: c.name, comb: c.comb, type: c.type, show: c.show, rx: c.cx, ry: c.cy, cx: ax, cy: ay, dx, dy, x0: ax - dx / 2, x1: ax + dx / 2, y0: ay - dy / 2, y1: ay + dy / 2 });
     });
@@ -1128,7 +1050,7 @@ pre.pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;pad
       w('; DATA=bUNIFORM, b3PT, X1, Y1, L1, X2, Y2, L2, X3, Y3, L3, X4, Y4, L4 ; TYPE=AREA');
       const ltMap = new Map(), cnt = {};
       pt.forEach(p => {
-        const nm = p.kind === 'DB' ? 'KL-510-' + p.type + (p.ax === 2 ? 'P' : p.ax === 3 ? 'A' : p.ax === 4 ? 'B' : p.ax === 5 ? 'PM' : p.ax === 6 ? 'PX' : p.ax === 7 ? 'AM' : '') : p.kind === 'TC' ? 'TC' : p.kind === 'CR' ? 'CR' : 'PSM-' + p.name.replace(/[^A-Za-z0-9]/g, '');
+        const nm = p.kind === 'DB' ? 'KL-510-' + p.type  : p.kind === 'TC' ? 'TC' : p.kind === 'CR' ? 'CR' : 'PSM-' + p.name.replace(/[^A-Za-z0-9]/g, '');
         const key = nm + '|' + p.dx + '|' + p.dy + '|' + (p.idx || 0) + '|' + (p.k || 1);
         if (ltMap.has(key)) { p._lt = ltMap.get(key); return; }
         const n = (cnt[nm] = (cnt[nm] || 0) + 1), lt = n === 1 ? nm : nm + '-' + n; ltMap.set(key, lt); p._lt = lt;
@@ -1930,8 +1852,7 @@ pre.pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;pad
     if (lf.mix) rows12.push([lo.mix.name, f(lo.mix.W, 0) + ' kN', f(lo.mix.f2, 2), f(lo.mix.f2 * lo.mix.W, 1)]);
     if (lf.crawler) rows12.push([lo.crawler.name, f(lo.crawler.W, 0) + ' kN', f(lo.crawler.f, 2), f(lo.crawler.f * lo.crawler.W, 2) + '  (궤도면적 ' + fv(lo.crawler.a) + '×' + fv(lo.crawler.b) + ' = ' + f(lo.crawler.a * lo.crawler.b, 2) + ' m²)']);
     if (lf.truckCr) rows12.push([lo.truckCr.name, f(lo.truckCr.W, 0) + ' kN', f(lo.truckCr.f, 2), f(lo.truckCr.f * lo.truckCr.W, 1) + '  (지지패널 ' + fv(lo.truckCr.padB) + '×' + fv(lo.truckCr.padL) + ' m)']);
-    if (lf.db24 && +lo.db24.axR > 0) rows12.push([lo.db24.name + ' (차량하중)', f(lo.db24.axF + 2 * lo.db24.axM + lo.db24.axR, 0) + ' kN', '-', f(lo.db24.axR / 2, 1) + '  (후륜 축하중 ' + f(lo.db24.axR, 0) + ' ÷ 2 ; 축하중 전륜 ' + f(lo.db24.axF, 0) + ' · 중륜 ' + f(lo.db24.axM, 0) + ' · 후륜 ' + f(lo.db24.axR, 0) + ' kN , 접지 ' + f(lo.db24.ca, 4) + '×' + f(lo.db24.cb, 4) + ' m)']);
-    else if (lf.db24) rows12.push([lo.db24.name + ' (차량하중)', f(lo.db24.W, 0) + ' kN', f(lo.db24.f, 2), f(lo.db24.f * lo.db24.W, 1) + '  (접지 ' + f(lo.db24.ca, 4) + '×' + f(lo.db24.cb, 4) + ' m)']);
+     if (lf.db24) rows12.push([lo.db24.name + ' (차량하중)', f(lo.db24.W, 0) + ' kN', f(lo.db24.f, 2), f(lo.db24.f * lo.db24.W, 1) + '  (접지 ' + f(lo.db24.ca, 4) + '×' + f(lo.db24.cb, 4) + ' m)']);
     E.psmItems(lo).forEach(it => rows12.push([it.name + ' (추가하중)', f(it.P2D, 0) + ' kN', f(it.k2D, 2), f(it.P2D * it.k2D, 1) + (it.type === '집중하중' ? '  (집중하중, 3D 재하 ' + f((+it.ta > 0 ? +it.ta : E.POINT_PATCH) * 1000, 0) + '×' + f((+it.tb > 0 ? +it.tb : E.POINT_PATCH) * 1000, 0) + ' mm)' : '  (재하 ' + fv(it.pa) + '×' + fv(it.pb) + ' = ' + f(it.pa * it.pb, 2) + ' m² 등분포)')]));
     if (rows12.length) h3('나. 작업하중');
     if (rows12.length) tbl(['구분', '총중량 W', '재하계수', '재하하중 P (kN)'], rows12, { widths: [24, 15, 12.6, 48.4], align: 'lccc' });
@@ -1983,52 +1904,16 @@ pre.pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;pad
     const l5 = [];
     if (lf.dump) l5.push(ptL(lo.dump.name, lo.dump.f2, lo.dump.W, lo.dump.f2 * lo.dump.W, lf.dump));
     if (lf.mix) l5.push(ptL(lo.mix.name, lo.mix.f2, lo.mix.W, lo.mix.f2 * lo.mix.W, lf.mix));
-    if (lf.crawler) l5.push('- ' + lo.crawler.name + ' : w = ' + f(lo.crawler.f, 2) + ' × ' + f(lo.crawler.W, 0) + ' / (' + fv(lo.crawler.a) + ' × ' + fv(lo.crawler.b) + ') × ' + fv(lv.crawler.bEff) + ' × ' + ip + ' = ' + f(lv.crawler.w, 3) + ' kN/m' + (lv.crawler.part ? '   →   M = w·a/8·(2L - a) = ' + U(f(lv.crawler.M, 3) + ' kN·m') + ' ,  V = w·a/2 = ' + U(f(lv.crawler.V, 3) + ' kN') + '   (재하길이 a = ' + f(lv.crawler.aEff, 2) + ' m < L)' : '   →   M = w·L²/8 = ' + U(f(lv.crawler.M, 3) + ' kN·m') + ' ,  V = w·L/2 = ' + U(f(lv.crawler.V, 3) + ' kN')));
-    if (lf.truckCr) l5.push('- ' + lo.truckCr.name + ' : w = ' + f(lo.truckCr.f, 2) + ' × ' + f(lo.truckCr.W, 0) + ' / (' + fv(lo.truckCr.padB) + ' × ' + fv(lo.truckCr.padL) + ') × ' + fv(lv.truckCr.bEff) + ' × ' + ip + ' = ' + f(lv.truckCr.w, 3) + ' kN/m' + (lv.truckCr.part ? '   →   M = w·a/8·(2L - a) = ' + U(f(lv.truckCr.M, 3) + ' kN·m') + ' ,  V = w·a/2 = ' + U(f(lv.truckCr.V, 3) + ' kN') + '   (재하길이 a = ' + f(lv.truckCr.aEff, 2) + ' m < L)' : '   →   M = w·L²/8 = ' + U(f(lv.truckCr.M, 3) + ' kN·m') + ' ,  V = w·L/2 = ' + U(f(lv.truckCr.V, 3) + ' kN')));
-    if (l5.length) { p((++no) + ') 작업하중', { bold: true }); B.push({ t: 'eq', lines: l5.flatMap(l => { const k = l.indexOf('   →   M = w·a/8'); return k > 0 ? [l.slice(0, k), '   → ' + l.slice(k + 7)] : fit(l); }) }); }   // 부분재하 : (재하길이 …)를 M·V 줄 뒤에 이어 씀
+    if (lf.crawler) l5.push('- ' + lo.crawler.name + ' : w = ' + f(lo.crawler.f, 2) + ' × ' + f(lo.crawler.W, 0) + ' / (' + fv(lo.crawler.a) + ' × ' + fv(lo.crawler.b) + ') × ' + fv(lv.crawler.bEff) + ' × ' + ip + ' = ' + f(lv.crawler.w, 3) + ' kN/m' + ('   →   M = w·L²/8 = ' + U(f(lv.crawler.M, 3) + ' kN·m') + ' ,  V = w·L/2 = ' + U(f(lv.crawler.V, 3) + ' kN')));
+    if (lf.truckCr) l5.push('- ' + lo.truckCr.name + ' : w = ' + f(lo.truckCr.f, 2) + ' × ' + f(lo.truckCr.W, 0) + ' / (' + fv(lo.truckCr.padB) + ' × ' + fv(lo.truckCr.padL) + ') × ' + fv(lv.truckCr.bEff) + ' × ' + ip + ' = ' + f(lv.truckCr.w, 3) + ' kN/m' + ('   →   M = w·L²/8 = ' + U(f(lv.truckCr.M, 3) + ' kN·m') + ' ,  V = w·L/2 = ' + U(f(lv.truckCr.V, 3) + ' kN')));
+    if (l5.length) { p((++no) + ') 작업하중', { bold: true }); B.push({ t: 'eq', lines: l5.flatMap(l => fit(l))  }); }   // 부분재하 : (재하길이 …)를 M·V 줄 뒤에 이어 씀
     if (lf.db24) {
-      p((++no) + ') 표준트럭하중 (KL-510, 차량하중)' + (lv.klc ? ' - ①~' + lv.klc[lv.klc.length - 1].sym + ' Case별 계산' : ''), { bold: true });
-      if (lv.klc) {
-        const Lm_ = ld.Lm, imf = '(1+' + f(ld.im.adopt, 2) + ')';
-        const mxM = Math.max.apply(null, lv.klc.map(c => c.M)), mxV = Math.max.apply(null, lv.klc.map(c => c.V)), bd_ = (t, on) => on ? { text: t, bold: true } : t;
-        tbl(['Case', '재하 위치', 'P (kN)', 's (m)', 'M (kN·m)', 'V (kN)'], lv.klc.map(c => [c.sym, c.label, f(c.P, 3), c.n === 2 ? f(c.s, 2) : '-', bd_(f(c.M, 3), c.M >= mxM - 1e-9), bd_(f(c.V, 3), c.V >= mxV - 1e-9)]), { widths: [0.6, 4.2, 1, 0.8, 1.1, 1.1], align: 'clrrrr' });
-        B.push({ t: 'det', open: true, text: '세부 계산 보기 (①~' + lv.klc[lv.klc.length - 1].sym + ')' });
-        lv.klc.forEach(c => {
-          p('   - ' + c.sym + ' ' + c.label + (c.n === 2 ? ' (바퀴 간격 s = ' + f(c.s, 2) + ' m)' : ''), {});
-          const Pstr = c.no === 3 || c.no === 4 ? 'P = ' + f(lv.db24.P0, 1) + ' × ' + f(lv.db2.r, 4) + ' × ' + imf + ' = ' + f(c.P, 3) + ' kN (바퀴 1개)'
-            : c.no >= 7 ? 'P = ' + f(lv.db24.P0, 1) + ' × ' + f(lv.db4.k, 2) + ' (다차로재하계수) × ' + imf + ' = ' + f(c.P, 3) + ' kN (바퀴 1개)'
-            : 'P = ' + f(lv.db24.P0, 1) + ' × ' + imf + ' = ' + f(c.P, 3) + ' kN' + (c.n === 2 ? ' (바퀴 1개)' : '');
-          if (c.n === 1) eq(Pstr, 'M = P·L/4 = ' + f(c.P, 3) + ' × ' + f(Lm_, 2) + ' / 4 = ' + U(f(c.M, 3) + ' kN·m') + ' ,  V = P = ' + U(f(c.V, 3) + ' kN'), '(바퀴가 지간 중앙에 있을 때 최대 모멘트 , 지점에 위치할 때 최대전단력 발생)');
-          else { const closed = c.s <= 2 * Lm_ / 3 + 1e-9;
-            const mTx = c.ref === 'max' ? (closed ? 'M = P·(2L - s)² / (8L) = ' + f(c.P, 3) + ' × (2×' + f(Lm_, 2) + ' - ' + f(c.s, 2) + ')² / (8×' + f(Lm_, 2) + ') = ' : 'M = MAX(하중 위치별 모멘트) = ') : 'M = P·(L - s) / 2 = ' + f(c.P, 3) + ' × (' + f(Lm_, 2) + ' - ' + f(c.s, 2) + ') / 2 = ';
-            eq(Pstr, mTx + U(f(c.M, 3) + ' kN·m') + ' ,  V = P·(2L - s) / L = ' + U(f(c.V, 3) + ' kN'),
-              c.ref === 'max' ? '(최대 모멘트 위치 : 합력과 가까운 바퀴가 지간 중앙에서 s/4 떨어진 배치 , 바퀴 위치 x = ' + f(c.xs[0], 3) + ' , ' + f(c.xs[1], 3) + ' m)' : '(그림의 재하 위치 기준 모멘트 , 전단력은 한 바퀴가 복공판 지점에 위치할 때 최대)'); }
-        });
-        B.push({ t: 'det', open: false });
-      } else {
+      p((++no) + ') 표준트럭하중 (KL-510, 차량하중)' + ('' ), { bold: true });
+      
       eq('Pf = ' + f(lv.db24.P0, 1) + ' × (1+' + f(ld.im.adopt, 2) + ') = ' + f(lv.db24.P, 3) + ' kN',
         'M = Pf·L/4 = ' + f(lv.db24.P, 3) + ' × ' + f(ld.Lm, 2) + ' / 4 = ' + U(f(lv.db24.M, 3) + ' kN·m') + ' ,  V = ' + U(f(lv.db24.V, 3) + ' kN'),
         '(바퀴하중이 복공판 지점에 위치할 때 최대전단력 발생)');
-      if (lv.db2 && lv.db2.use) {
-        const q = lv.db2, Lm_ = ld.Lm, closed = q.s <= 2 * Lm_ / 3 + 1e-9;
-        p('   - 길이 방향(차량 평행) 중륜 1·2 동시 재하 (중륜 축간거리 s = ' + f(q.s, 2) + ' m ≤ 지간장 L = ' + f(Lm_, 2) + ' m : 중륜 축중 135 kN 2축, KDS 24 12 21 4.3.1.3 그림 4.3-1)', {});
-        eq('P2 = ' + f(q.P0 / q.r, 1) + ' × ' + f(q.r, 4) + ' × (1+' + f(ld.im.adopt, 2) + ') = ' + f(q.P, 3) + ' kN (바퀴 1개) ,  축간거리 s = ' + f(q.s, 2) + ' m',
-          (closed ? 'M = P2·(2L - s)² / (8L) = ' + f(q.P, 3) + ' × (2×' + f(Lm_, 2) + ' - ' + f(q.s, 2) + ')² / (8×' + f(Lm_, 2) + ') = ' : 'M = MAX(하중 위치별 모멘트) = ') + U(f(q.M, 3) + ' kN·m') + ' ,  V = P2·(2L - s) / L = ' + U(f(q.V, 3) + ' kN'),
-          '(한 축이 복공판 지점에 위치할 때 최대전단력 발생 , 최대모멘트는 합력과 가까운 하중이 경간 중앙에서 s/4 만큼 떨어진 위치)');
-      }
-      if (lv.db3 && lv.db3.use) {
-        const q = lv.db3, Lm_ = ld.Lm, closed = q.s <= 2 * Lm_ / 3 + 1e-9;
-        p('   - 폭 방향(차량 직교) 후륜 좌우 2바퀴 동시 재하 (윤간거리 s = ' + f(q.s, 2) + ' m : 두 바퀴가 지간 방향으로 나란히 재하)', {});
-        eq('P = Pf = ' + f(q.P, 3) + ' kN (바퀴 1개) ,  윤간거리 s = ' + f(q.s, 2) + ' m',
-          (closed ? 'M = P·(2L - s)² / (8L) = ' + f(q.P, 3) + ' × (2×' + f(Lm_, 2) + ' - ' + f(q.s, 2) + ')² / (8×' + f(Lm_, 2) + ') = ' : 'M = MAX(하중 위치별 모멘트) = ') + U(f(q.M, 3) + ' kN·m') + ' ,  V = P·(2L - s) / L = ' + U(f(q.V, 3) + ' kN'));
-      }
-      if (lv.db4 && lv.db4.use) {
-        const q = lv.db4, Lm_ = ld.Lm, closed = q.s <= 2 * Lm_ / 3 + 1e-9;
-        p('   - 폭 방향(차량 직교) 인접 차로 트럭 2대 동시 재하 (인접 차로 후륜 바퀴 간격 s = 차로폭 ' + f(E.ax2Cfg(inp).lane, 2) + ' - 윤간거리 ' + f(E.ax2Cfg(inp).wb, 2) + ' = ' + f(q.s, 2) + ' m ≤ 지간장 L = ' + f(Lm_, 2) + ' m , 다차로재하계수 ' + f(q.k, 2) + ' 적용 : KDS 24 12 21 표 4.3-1)', {});
-        eq('P4 = Pf × ' + f(q.k, 2) + ' = ' + f(q.P, 3) + ' kN (바퀴 1개) ,  바퀴 간격 s = ' + f(q.s, 2) + ' m',
-          (closed ? 'M = P4·(2L - s)² / (8L) = ' + f(q.P, 3) + ' × (2×' + f(Lm_, 2) + ' - ' + f(q.s, 2) + ')² / (8×' + f(Lm_, 2) + ') = ' : 'M = MAX(하중 위치별 모멘트) = ') + U(f(q.M, 3) + ' kN·m') + ' ,  V = P4·(2L - s) / L = ' + U(f(q.V, 3) + ' kN'));
-      }
-      }
+      
     }
     lv.psms.forEach((ps, k) => {
       const it = ps.src;
@@ -2044,9 +1929,9 @@ pre.pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;pad
       }
     });
     p('최대 휨모멘트 및 전단력', { bold: true });
-    const mxL = (list, key) => { const isK = x => /^KL-510 /.test(x[0]); if (!(ld.live && ld.live.klc) || !list.some(isK)) return list.map(x => f(x[1], 3)).join(', ');   // Case별 계산 : 표준트럭하중은 ①~⑧ 중 최대값 하나로 비교
-      const o = list.filter(x => !isK(x)), k = list.filter(isK), mx_ = l => Math.max.apply(null, l.map(x => x[1]));
-      return (o.length ? '작업하중 ' + f(mx_(o), 3) + ', ' : '') + '표준트럭하중 ' + f(mx_(k), 3); };
+    
+    const mxL = list => list.map(x => f(x[1], 3)).join(', ');
+    
     eq('Ml = MAX(' + mxL(ld.MlList) + ') = ' + f(ld.Ml, 3) + ' kN·m   (지배하중 : ' + ld.MlName + ')',
       'Vl = MAX(' + mxL(ld.VlList) + ') = ' + f(ld.Vl, 3) + ' kN   (지배하중 : ' + ld.VlName + ')');
     B.push({ t: 'sp' });
@@ -2074,36 +1959,12 @@ pre.pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;pad
     h2('2.4 처짐검토');
     const df = c2.defl;
     p('가. 크롤러 크레인·트럭 크레인 접지하중', { bold: true });
-    if (c2.ld.live.crawler.part || c2.ld.live.truckCr.part) {
-      const ls = [], Lm_ = c2.ld.Lm, qs = [['크롤러 크레인', c2.ld.live.crawler], ['트럭 크레인', c2.ld.live.truckCr]].filter(x => x[1].use);
-      qs.forEach(([nm, q], k) => {
-        const dl = q.part ? (q.w * q.aEff) * 1000 * (8 * Math.pow(Lm_, 3) - 4 * Lm_ * q.aEff * q.aEff + Math.pow(q.aEff, 3)) * 1e9 / (384 * df.EI) : 5 * q.w * Math.pow(ld.Lmm, 4) / (384 * df.EI);
-        const hd = 'δ1-' + (k + 1) + ' (' + nm + ') ', wtx = '(w = ' + f(q.w, 3) + ' N/mm' + (q.part ? ' ,  W = w·a ,  a = ' + f(q.aEff * 1000, 0) + ' mm' : '') + ')';
-        if (q.part) {   // 부분재하 : 식과 수치 대입을 두 줄로 (수치 줄의 '='를 윗줄 '='에 맞춤)
-          ls.push(hd + '= 5·wd·L⁴ / (384EI) + W·(8L³ - 4L·a² + a³) / (384EI)');
-          ls.push('\u27ea' + hd + '\u27eb= ' + f(df.d_dead, 4) + ' + ' + f(dl, 4) + ' = ' + f(df.d_dead + dl, 4) + ' mm     ' + wtx);
-        } else ls.push(hd + '= 5·wd·L⁴ / (384EI) + 5·w·L⁴ / (384EI) = ' + f(df.d_dead, 4) + ' + ' + f(dl, 4) + ' = ' + f(df.d_dead + dl, 4) + ' mm     ' + wtx); });
-      ls.push('δ1 = MAX(' + qs.map((x, k) => 'δ1-' + (k + 1)).join(' , ') + ') = ' + U(f(df.d1, 4) + ' mm') + '     (wd = ' + f(D.wself, 4) + ' N/mm ,  EI = ' + df.EI.toExponential(4) + ' N·mm²)');
-      B.push({ t: 'eq', lines: ls.flatMap(l => l.charAt(0) === '\u27ea' || l.indexOf('δ1 = MAX') < 0 ? [l] : fit(l)) });
-    } else
+    
         eq('δ1 = 5·wd·L⁴ / (384EI) + 5·wl·L⁴ / (384EI) = ' + f(df.d_dead, 4) + ' + ' + f(df.d_live1, 4) + ' = ' + U(f(df.d1, 4) + ' mm') + '     (wd = ' + f(D.wself, 4) + ' N/mm ,  wl = ' + f(df.wl, 3) + ' N/mm ,  EI = ' + df.EI.toExponential(4) + ' N·mm²)');
     p('나. 덤프트럭·레미콘·차량하중·표준트럭하중', { bold: true });
-    if (df.klcD) {
-      const L_ = ld.Lmm, ls = [];
-      df.klcD.forEach(c => {
-        const nm = 'δ2-' + c.sym, gv = df.klcGov === c.no, tot = df.d_dead + c.dL, tx = gv ? U(f(tot, 4) + ' mm') : f(tot, 4) + ' mm';
-        const fm = c.n === 1 ? '5·wd·L⁴ / (384EI) + P·L³ / (48EI)' : c.ref === 'asym' ? '5·wd·L⁴ / (384EI) + P·[L³ + x·(3L² - 4x²)] / (48EI)' : '5·wd·L⁴ / (384EI) + 2·P·a·(3L² - 4a²) / (48EI)';
-        const pr = c.n === 1 ? '(P = ' + f(c.P, 3) + ' kN)' : c.ref === 'asym' ? '(P = ' + f(c.P, 3) + ' kN ,  x = L/2 - s = ' + f(c.xs[0] * 1000, 1) + ' mm : 한 바퀴 중앙 + 다른 바퀴 s 이격)' : '(P = ' + f(c.P, 3) + ' kN ,  a = (L - s) / 2 = ' + f(c.xs[0] * 1000, 1) + ' mm)';
-        ls.push(nm + ' (KL-510 ' + c.sym + ') = ' + fm + ' = ' + f(df.d_dead, 4) + ' + ' + f(c.dL, 4) + ' = ' + tx + '     ' + pr);
-      });
-      ls.push('δ2 = MAX(' + df.klcD.map(c => 'δ2-' + c.sym).join(' , ') + ') = ' + U(f(df.d2, 4) + ' mm'));
-      eqW.apply(null, ls);
-    } else {
+    
     eq('δ2 = 5·wd·L⁴ / (384EI) + P·L³ / (48EI) = ' + f(df.d_dead, 4) + ' + ' + f(df.d_live2pt, 4) + ' = ' + f(df.d_dead + df.d_live2pt, 4) + ' mm' + (df.pairGov ? '' : ' = ' + U(f(df.d2, 4) + ' mm')) + '     (P = ' + f(df.Pp, 3) + ' kN)');
-    if (df.d_wid !== null) eq('δ2″ (KL-510 후륜 좌우) = 5·wd·L⁴ / (384EI) + 2·P·a·(3L² - 4a²) / (48EI) = ' + f(df.d_dead, 4) + ' + ' + f(df.d_wid, 4) + ' = ' + (df.widGov ? U(f(df.d_dead + df.d_wid, 4) + ' mm') : f(df.d_dead + df.d_wid, 4) + ' mm') + '     (P = ' + f(c2.ld.live.db3.P, 3) + ' kN ,  a = (L - s) / 2 = ' + f(c2.ld.live.db3.a * 1000, 1) + ' mm)');
-    if (df.d_pair !== null) eq('δ2′ (KL-510 2축) = 5·wd·L⁴ / (384EI) + 2·P2·a·(3L² - 4a²) / (48EI) = ' + f(df.d_dead, 4) + ' + ' + f(df.d_pair, 4) + ' = ' + (df.pairGov ? U(f(df.d_dead + df.d_pair, 4) + ' mm') : f(df.d_dead + df.d_pair, 4) + ' mm') + '     (P2 = ' + f(c2.ld.live.db2.P, 3) + ' kN ,  a = (L - s) / 2 = ' + f(c2.ld.live.db2.a * 1000, 1) + ' mm)', 'δ2 = MAX(δ2 , δ2′' + (df.d_wid !== null ? ' , δ2″' : '') + (df.d_adj !== null && df.d_adj !== undefined ? ' , δ2‴' : '') + ') = ' + U(f(df.d2, 4) + ' mm'));
-    if (df.d_adj !== null && df.d_adj !== undefined) eq('δ2‴ (KL-510 인접 차로 2대) = 5·wd·L⁴ / (384EI) + 2·P4·a·(3L² - 4a²) / (48EI) = ' + f(df.d_dead, 4) + ' + ' + f(df.d_adj, 4) + ' = ' + (df.adjGov ? U(f(df.d_dead + df.d_adj, 4) + ' mm') : f(df.d_dead + df.d_adj, 4) + ' mm') + '     (P4 = ' + f(c2.ld.live.db4.P, 3) + ' kN ,  a = (L - s) / 2 = ' + f(c2.ld.live.db4.a * 1000, 1) + ' mm)');
-    }
+    
     if (df.d3 !== null) { p('다. ' + df.d3Item.label + ' 하중', { bold: true }); eq((df.d3Item.type === 'point' ? 'δ3 = 5·wd·L⁴ / (384EI) + P·L³ / (48EI) = ' : 'δ3 = 5·wd·L⁴ / (384EI) + W·(8L³ - 4L·a² + a³) / (384EI) = ') + f(df.d_dead, 4) + ' + ' + f(df.d_live3, 4) + ' = ' + U(f(df.d3, 4) + ' mm')); }
     p((df.d3 !== null ? '라' : '다') + '. 처짐검토  (KDS 21 45 00 가설교량 및 노면복공 설계기준 3.3.3(3))', { bold: true });
     tbl(['허용처짐 δa = L / ' + inp.limitDefl, '최대처짐 δmax', '안전율', '판정'], [[f(df.da, 3) + ' mm', f(df.dmax, 3) + ' mm', f(df.SF, 3), okCell(df.ok)]], { widths: [1, 1, 1, 1], align: 'rrrc' });
@@ -2148,10 +2009,6 @@ pre.pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;pad
       const pl = []; if (lf3.dump) pl.push(f(i3.dumpP, 1)); if (lf3.mix) pl.push(f(i3.mixP, 1)); if (lf3.db24) pl.push(f(i3.dbP, 1));
       l3.push('- 충격 포함 최대 윤하중 : Pmax = ' + (pl.length > 1 ? 'MAX(' + pl.join(', ') + ')' : pl[0]) + ' = ' + f(i3.Pmax, 1) + ' kN  →  P = ' + f(i3.Pmax, 1) + ' × (1+' + f(i3.im.adopt, 2) + ') = ' + f(i3.Pimp, 2) + ' kN',
         '- KL-510 접지압 : w = ' + f(i3.Pimp, 2) + ' / (' + f(lo.db24.ca, 4) + ' × ' + f(lo.db24.cb, 4) + ') = ' + f(i3.wheelP, 2) + ' kN/m²');
-      if (i3.ax2 && i3.ax2.active && lf3.db24) l3.push('- KL-510 중륜 1·2 동시 재하 (차량 평행, 축간거리 ≤ 지간장) : 축중비 r = ' + f(i3.ax2.r, 4) + ' (135 / 192) ,  축간거리 s = ' + f(i3.ax2.s, 2) + ' m ,  접지면 = 후륜 접지면 × ' + f(i3.ax2.r, 4) + ' (같은 접지압 ' + f(i3.wheelP, 2) + ' kN/m²) , 2개 바퀴를 x 방향 s 간격으로 동시 재하');
-      if (i3.ax2 && i3.ax2.activeW && lf3.db24) l3.push('- KL-510 후륜 좌우 2바퀴 동시 재하 (차량 직교, 윤간거리 ≤ 지간장) : 윤간거리 ' + f(i3.ax2.wb, 2) + ' m 간격 , 바퀴 1개 접지압 ' + f(i3.wheelP, 2) + ' kN/m²');
-      if (i3.ax2 && i3.ax2.activeA && lf3.db24) l3.push('- KL-510 인접 차로 2대 동시 재하 (차량 직교, 인접 차로 바퀴 간격 = 차로폭 ' + f(i3.ax2.lane, 2) + ' - 윤간거리 ' + f(i3.ax2.wb, 2) + ' = ' + f(i3.ax2.sAdj, 2) + ' m ≤ 지간장) : 다차로재하계수 ' + f(i3.ax2.kml, 2) + ' 적용 , 바퀴 1개 접지압 ' + f(i3.wheelP * i3.ax2.kml, 2) + ' kN/m² . 두 바퀴를 지간 중앙 대칭(CASE 1-4) · 최대 모멘트 위치(CASE 1-5)에 둔 2가지로 재하');
-      if (i3.ax2 && lf3.db24 && (i3.ax2.active || i3.ax2.activeW || i3.ax2.activeA)) l3.push('- 최대 모멘트 위치 케이스 (CASE 3-2 · 1-3 · 1-5) : 바퀴 2개의 중심(합력 위치)을 지간 중앙에서 s/4 이동하여 재하 (단순보 최대 모멘트 위치)');
     }
     if (lf3.crawler) l3.push('- 크롤러 크레인 : q = ' + f(i3.crP, 2) + ' / ' + f(lo.crawler.a * lo.crawler.b, 2) + ' = ' + f(i3.crWm2, 3) + ' kN/m²');
     if (lf3.truckCr) l3.push('- 트럭 크레인 : q = ' + f(i3.tcP, 1) + ' / (' + fv(lo.truckCr.padB) + ' × ' + fv(lo.truckCr.padL) + ') = ' + f(i3.tcWm2, 3) + ' kN/m²  →  p = q × (1+' + f(i3.im.adopt, 2) + ') = ' + f(i3.tcPt, 3) + ' kN/m²  (지지패널 L × B 면적에 재하, 재하 위치별 케이스 : 복공판 밖의 부분은 재하하지 않음)');
@@ -2159,7 +2016,7 @@ pre.pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;pad
     if (l3.length) eq.apply(null, l3);
     i3.psms.forEach(ps => eq('- ' + ps.label + ' : P = ' + f(ps.Pf, 0) + ' × (1+' + f(i3.im.adopt, 2) + ') = ' + f(ps.Pt, 2) + ' kN ,  면적 ' + f(ps.pa, 2) + ' × ' + f(ps.pb, 2) + ' = ' + f(ps.area, 3) + ' m²  →  ' + f(ps.p, 1) + ' kN/m²' + (ps.clipped ? '  (복공판 제원 초과 → 복공판 위의 부분만 재하)' : '')));
     p('3.3.3 하중재하', { bold: true });
-    const wr = M.patches.map(pp => [pp.name, pp.kind === 'DB' ? (pp.type === 1 ? (pp.ax === 2 ? '표준트럭 직교 후륜 좌우 (CASE 1-2) ' + pp.axNo + '번 바퀴' : pp.ax === 3 ? '표준트럭 직교 인접 차로 2대 대칭 (CASE 1-4) ' + pp.axNo + '번 바퀴' : pp.ax === 6 ? '표준트럭 직교 후륜 좌우 최대모멘트 위치 (CASE 1-3) ' + pp.axNo + '번 바퀴' : pp.ax === 7 ? '표준트럭 직교 인접 차로 2대 최대모멘트 위치 (CASE 1-5) ' + pp.axNo + '번 바퀴' : '표준트럭 직교 (CASE 1)') : pp.ax === 2 ? '표준트럭 평행 2축 (CASE 3) ' + pp.axNo + '번 축' : pp.ax === 5 ? '표준트럭 평행 2축 최대모멘트 위치 (CASE 3-2) ' + pp.axNo + '번 축' : '표준트럭 평행 (CASE 2)') : pp.kind === 'TC' ? '트럭 크레인' : pp.kind === 'CR' ? '크롤러 크레인' : (i3.psms[pp.idx] ? i3.psms[pp.idx].label : '추가하중'), f(pp.rx, 1) + ' , ' + f(pp.ry, 1), f(pp.dx, 1) + ' × ' + f(pp.dy, 1), f((pp.kind === 'DB' ? i3.wheelP : pp.kind === 'TC' ? i3.tcPt : pp.kind === 'CR' ? i3.craneP : (i3.psms[pp.idx] ? i3.psms[pp.idx].pClip : 0)) * (pp.k || 1), 2)]);
+    const wr = M.patches.map(pp => [pp.name, pp.kind === 'DB' ? (pp.type === 1 ? '표준트럭 직교 (CASE 1)' : '표준트럭 평행 (CASE 2)')  : pp.kind === 'TC' ? '트럭 크레인' : pp.kind === 'CR' ? '크롤러 크레인' : (i3.psms[pp.idx] ? i3.psms[pp.idx].label : '추가하중'), f(pp.rx, 1) + ' , ' + f(pp.ry, 1), f(pp.dx, 1) + ' × ' + f(pp.dy, 1), f((pp.kind === 'DB' ? i3.wheelP : pp.kind === 'TC' ? i3.tcPt : pp.kind === 'CR' ? i3.craneP : (i3.psms[pp.idx] ? i3.psms[pp.idx].pClip : 0)), 2)]);
     tbl(['하중 케이스', '구분', '재하 중심 x , y\n(mm, 복공판 중앙 기준)', '재하 면적 (mm)', '압력 (kN/m²)'], wr, { widths: [19, 22, 23.9, 18, 17.1], align: 'llcrr' });
     if (M.snapNotes && M.snapNotes.length) p('※ 하중 재하 영역의 경계(x·y 방향)는 요소 분할선(Web 사이 균등분할선)에 맞추어 조정하였으며, 하중 총량이 같도록 압력을 환산하였다.', {});
     { const its = []; for (let q = 0; img['load_' + q]; q++) its.push({ img: img['load_' + q], cap: '그림 3.2 ' + (img['load_' + q].cap || '') }); if (its.length) B.push({ t: 'imgs', items: its, wcm: 7.7 }); }
@@ -3580,7 +3437,7 @@ s2:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFB
       <ul class="mn-ul">
         <li><b>충격계수, 허용처짐(L / ○○○), 부가하중</b> : 기준에 맞는 값이 기본으로 들어 있습니다.</li>
         <li><b>작업하중</b> : 덤프트럭, 레미콘, 크롤러 크레인, 트럭 크레인 중 검토할 것만 체크합니다. 총중량 W와 재하계수를 넣고, 크레인은 궤도면적(a × b) 또는 아웃트리거 지지패널(B × L)을 입력하면 안내 그림이 입력값에 맞춰 바뀝니다. 『가설 구조물의 해설』 작업하중 참고표도 이 항목에서 열어 볼 수 있습니다.</li>
-        <li><b>표준트럭하중 (KL-510)</b> : 총중량·재하계수·접지면 크기를 입력합니다. 표준트럭하중 우측의 <b>다축·좌우 바퀴 재하</b>(2.99 m 전용판 기본값)를 체크하면, <b>전륜-중륜 1 · 중륜 1-2 · 중륜 2-후륜 축간거리</b>와 <b>후륜 윤간거리</b>(KDS 24 12 21 4.3.1.3 그림 4.3-1 : 3.6 / 1.2 / 7.2 m, 1.8 m)를 지간장과 비교하여 자동 판별합니다. ① 차량이 복공판 길이 방향(평행)으로 진행하면 지간장 안에 들어오는 <b>중륜 1·2</b>(바퀴당 67.5 kN = 후륜 바퀴 하중 × 135 / 192)를 동시에, ② 차량이 폭 방향(직교)으로 진행하면 <b>후륜 좌우 2바퀴</b>(바퀴당 96 kN)를 동시에 재하합니다. 2D 계산과 3D 하중(Live(KL-510)-31, -12)에 자동으로 추가되며, 지간장이 최소 지간장 미만(예: 1.99 m)이면 바퀴 1개만 재하합니다. 설계조건·2D 구조계산 탭의 그림으로 입력 제원과 재하 위치를 확인할 수 있습니다.</li>
+        <li><b>표준트럭하중 (KL-510)</b> : 총중량·재하계수·접지면 크기를 입력합니다.</li>
         <li><b>추가하중</b> : 위 목록에 없는 하중을 이름·형태·크기·<b>하중 재하 길이 × 폭 (3D 해석)</b>·재하계수로 직접 정의합니다. 버튼으로 여러 세트를 추가할 수 있습니다.</li>
       </ul>
       ${tip('체크를 해제한 하중은 2D 계산, 3D 하중 재하, 계산서 모두에서 빠집니다.')}`],
@@ -3922,7 +3779,6 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
   'use strict';
   const E = window.Engine, MC = window.Mct, RS = window.Results, RP = window.Report;
   const f = E.fmt;
-  const MULTIAX = false;   // KL-510 다축·좌우 바퀴 재하 UI (2.99 m 전용판만 true — build_wasm.js 가 일반·OCR 판에서는 false 로 치환)
   const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 
   /* ---------- DOM 헬퍼 ---------- */
@@ -3973,7 +3829,7 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
     } catch (e) { /* 무시 */ } return inp; };
   function recalc() {
     ensureCases(S.inp); ensureUids(S.inp);
-    { const ae = document.activeElement; if (!(ae && ae.tagName === 'INPUT' && ae.type === 'text' && ae.closest && ae.closest('#caseTable'))) { syncAxle2(S.inp); autoNameCases(S.inp); } }
+    { const ae = document.activeElement; if (!(ae && ae.tagName === 'INPUT' && ae.type === 'text' && ae.closest && ae.closest('#caseTable'))) { autoNameCases(S.inp); } }
     syncCombos(S.inp);
     C.c2 = E.check2D(S.inp); C.c3 = E.check3D(S.inp);
     C.model = MC.buildModel(S.inp); C.valid = MC.validate(C.model, S.inp); markThick(); prewarmImages();
@@ -4036,17 +3892,11 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
   const autoNameCases = inp => { try { const cs = inp && inp.mct && inp.mct.cases; if (!cs) return inp;
       const multi = 1 + ((inp.loads && inp.loads.psmX) || []).length > 1, cnt = {};
       cs.forEach(c => { if (!AUTO_NAME.test(c.name || '')) return;
-        const kind = c.kind === 'PSM' ? 'PSM' : c.kind === 'TC' ? 'TC' : c.kind === 'CR' ? 'CR' : 'DB', d = c.type === 2 ? ((c.ax === 2 || c.ax === 5) && kind === 'DB' ? 3 : 2) : 1, set = kind === 'PSM' ? (c.idx || 0) : 0, key = kind + set + '/' + d, n = (cnt[key] = (cnt[key] || 0) + 1), suf = '' + d + n;
+        const kind = c.kind === 'PSM' ? 'PSM' : c.kind === 'TC' ? 'TC' : c.kind === 'CR' ? 'CR' : 'DB', d = c.type === 2 ? (2) : 1, set = kind === 'PSM' ? (c.idx || 0) : 0, key = kind + set + '/' + d, n = (cnt[key] = (cnt[key] || 0) + 1), suf = '' + d + n;
         c.name = (kind === 'DB' ? 'Live(KL-510)-' : kind === 'TC' ? 'Live(Crane)-' : kind === 'CR' ? 'Live(Crawler)-' : multi ? 'Live(Add-' + (set + 1) + ')-' : 'Live(Add)-') + suf;
         c.comb = kind === 'DB' ? suf : kind === 'TC' ? 'T' + suf : kind === 'CR' ? 'C' + suf : 'P' + (multi ? (set + 1) + '-' : '') + suf; }); } catch (e) { /* 무시 */ } return inp; };
   // KL-510 2축 재하 케이스 자동 관리 : 지간장 ≥ 최소 지간장이면 '2축' 케이스(평행 방향)를 추가, 미만이면 자동 추가분을 제거
-  const syncAxle2 = inp => { try { const m = inp && inp.mct; if (!m || !m.cases || !inp.sec) return inp;
-      const cfg = E.ax2Cfg(inp), db = E.useFlags(inp).db24;
-      [['u-db22', cfg.active && db, { name: 'Live(KL-510)-31', comb: '31', type: 2 }], ['u-db32', cfg.active && db, { name: 'Live(KL-510)-32', comb: '32', type: 2, ax: 5 }], ['u-db12', cfg.activeW && db, { name: 'Live(KL-510)-12', comb: '12', type: 1 }], ['u-db15', cfg.activeW && db, { name: 'Live(KL-510)-15', comb: '15', type: 1, ax: 6 }], ['u-db13', cfg.activeA && db, { name: 'Live(KL-510)-13', comb: '13', type: 1, ax: 3 }], ['u-db16', cfg.activeA && db, { name: 'Live(KL-510)-16', comb: '16', type: 1, ax: 7 }], ['u-db14', false, { name: 'Live(KL-510)-14', comb: '14', type: 1, ax: 4 }]].forEach(([uid, want, o]) => {
-        const i = m.cases.findIndex(c => c.uid === uid);
-        if (want && i < 0) { let j = -1; m.cases.forEach((c, k) => { if (!c.kind || c.kind === 'DB') j = k; });
-          m.cases.splice(j + 1, 0, Object.assign({ kind: 'DB', ax: 2, cx: 0, cy: 0, show: true, uid, auto: true }, o)); }
-        else if (!want && i >= 0 && m.cases[i].auto) m.cases.splice(i, 1); }); } catch (e) { /* 무시 */ } return inp; };
+  
   // 예전 저장값 : 표시 체크 기본값 + 재하 중심을 절대 좌표(모서리 기준) → 복공판 중앙점 기준 상대 거리로 변환
   const renumberCases = inp => { try { const m = inp && inp.mct; if (!m || !m.cases) return inp;
       m.cases.forEach(c => { if (c.show === undefined) c.show = true; });
@@ -4141,7 +3991,7 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
   function num(path, label, o) {
     o = o || {};
     const secFmt = path.indexOf('sec.') === 0;           // 단면 제원 : 기본 소수 2자리, 끝자리 0 이면 소수 1자리
-    const dec1 = label === '재하계수' || path === 'add.wadd' || path === 'add.asphT' || /^loads\.(crawler\.[ab]|truckCr\.pad[BL])$|^loads\.db24\.ax2\.lane$/.test(path);   // 설계하중 : 기본 형식 0.0, 자릿수는 입력값에 따름 (0 → 0.0, 1 → 1.0, 0.85 → 0.85)
+    const dec1 = label === '재하계수' || path === 'add.wadd' || path === 'add.asphT' || /^loads\.(crawler\.[ab]|truckCr\.pad[BL])$/ .test(path);   // 설계하중 : 기본 형식 0.0, 자릿수는 입력값에 따름 (0 → 0.0, 1 → 1.0, 0.85 → 0.85)
     const d1 = v => { if (!isFinite(v)) return v; const t = String(v); return /^-?\d+$/.test(t) ? t + '.0' : t; };
     const K = secFmt && o.unit === 'cm' ? 10 : 1;           // 단면 제원은 내부 cm 저장, 화면은 mm로 입력·표시
     const r6 = v => Math.round(v * 1e6) / 1e6, show = v => K === 10 ? (isFinite(v) ? r6(v * 10) : v) : dec1 ? d1(v) : secFmt && isFinite(v) && Math.abs(v * 100 - Math.round(v * 100)) < 1e-9 ? n2(v) : v;
@@ -4273,10 +4123,9 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
         wkItem('레미콘', 'loads.mix.use', 'mixer', [num('loads.mix.W', '총중량 W', { unit: 'kN' }), num('loads.mix.f2', '재하계수')]),
         wkItem('크롤러 크레인', 'loads.crawler.use', 'crawler', [num('loads.crawler.W', '총중량 W', { unit: 'kN' }), num('loads.crawler.f', '재하계수'), pairFld('궤도면적 a × b', 'loads.crawler.a', 'loads.crawler.b', 'm')]),
         wkItem('트럭 크레인', 'loads.truckCr.use', 'truck', [num('loads.truckCr.W', '총중량 W', { unit: 'kN' }), num('loads.truckCr.f', '재하계수'), pairFld('아웃트리거 지지패널 B × L', 'loads.truckCr.padB', 'loads.truckCr.padL', 'm')], h('div', { class: 'wkfig', id: 'tcFig', html: truckFigSvg(S.inp) }))),
-      (() => { const g = MULTIAX ? grid(num('loads.db24.axF', '전륜 축하중', { unit: 'kN', title: 'KL-510 : 48 kN (바퀴 1개 = 축하중 ÷ 2)' }), num('loads.db24.axM', '중륜 축하중', { unit: 'kN', title: 'KL-510 : 135 kN (중륜 1·2 동일, 바퀴 1개 = 축하중 ÷ 2)' }), num('loads.db24.axR', '후륜 축하중', { unit: 'kN', title: 'KL-510 : 192 kN (바퀴 1개 = 축하중 ÷ 2 = 96 kN)' }), (() => { const pf = pairFld('접지 짧은변 × 긴변 (후륜 기준)', 'loads.db24.ca', 'loads.db24.cb', 'm'); { const iw = pf.querySelector('.iw'); iw.style.width = '100%'; iw.querySelectorAll('input').forEach(i => { i.style.flex = '1 1 0'; i.style.minWidth = '0'; i.style.width = 'auto'; }); } pf.title = '후륜 바퀴 1개의 접지 치수. 중륜 · 전륜은 같은 접지압이 되도록 접지면적을 바퀴 하중에 비례하게 줄여 √(바퀴 하중 ÷ 후륜 바퀴 하중) 배 크기로 환산합니다'; return pf; })()) : grid(num('loads.db24.W', '총중량 W', { unit: 'kN' }), num('loads.db24.f', '재하계수'), num('loads.db24.ca', MULTIAX ? '접지 짧은변(후륜 기준)' : '접지 짧은변', Object.assign({ unit: 'm' }, MULTIAX ? { title: '후륜 바퀴 1개의 접지 치수. 중륜은 같은 접지압이 되도록 면적을 축하중비(135 / 192)만큼 줄여 √(135 / 192) 배 크기로 환산합니다' } : {})), num('loads.db24.cb', MULTIAX ? '접지 긴변(후륜 기준)' : '접지 긴변', Object.assign({ unit: 'm' }, MULTIAX ? { title: '후륜 바퀴 1개의 접지 치수. 중륜은 같은 접지압이 되도록 면적을 축하중비(135 / 192)만큼 줄여 √(135 / 192) 배 크기로 환산합니다' } : {}))), g2 = grid(num('loads.db24.ax2.d1', '전륜-중륜 1 축간거리', { unit: 'm', title: 'KL-510 : 3.6 m (KDS 24 12 21 그림 4.3-1)' }), num('loads.db24.ax2.s', '중륜 1-2 축간거리', { unit: 'm', title: 'KL-510 : 1.2 m' }), num('loads.db24.ax2.d3', '중륜 2-후륜 축간거리', { unit: 'm', title: 'KL-510 : 7.2 m (이상)' }), num('loads.db24.ax2.wb', '후륜 윤간거리', { unit: 'm', title: '좌우 바퀴 중심 간격 (KDS 24 12 21 : 1.8 m)' }), num('loads.db24.ax2.lane', '차로폭 (인접 트럭 중심 간격)', { unit: 'm', title: 'KDS 24 12 21 : 차로폭 3.0 m = 인접 차로 두 트럭의 중심 간격. 인접 차로 바퀴 간격 = 차로폭 - 윤간거리 = 3.0 - 1.8 = 1.2 m' }), num('loads.db24.ax2.kml', '다차로재하계수 (2차로, KDS 24 12 21)', { unit: '', title: 'KDS 24 12 21 표 4.3-1 : 2차로 0.9. 인접 차로에 트럭 2대를 동시에 재하할 때 적용' })), kbox = h('div', { class: 'klfigbox', html: klFig(S.inp) }); if (!MULTIAX) return [useHead('loads.db24.use', '표준트럭하중 (KL-510)', g), g];
-        const hd = useHead('loads.db24.use', '표준트럭하중 (KL-510)', g), cb = chk('loads.db24.ax2.on', '다축·좌우 바퀴 재하', { title: '체크하면 축간거리 · 윤간거리 · 인접 차로 바퀴 간격이 지간장 이하일 때 ① 차량 평행(길이 방향) : 중륜 1·2 동시 재하 , ② 차량 직교(폭 방향) : 후륜 좌우 2바퀴 및 인접 차로 트럭 2대(다차로재하계수 적용) 동시 재하 경우를 추가로 검토합니다 (KDS 24 12 21 4.3.1.3 그림 4.3-1). 체크를 해제하면 바퀴 1개만 재하합니다.', after: () => { g2.classList.toggle('off', !getp(S.inp, 'loads.db24.ax2.on')); } });
-        hd.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px'; cb.style.cssText = 'margin:0;padding:0;align-self:center;min-height:0;font-weight:400;white-space:nowrap'; hd.appendChild(cb); g2.classList.toggle('off', !getp(S.inp, 'loads.db24.ax2.on'));
-        return [hd, g, g2, kbox]; })(),
+      
+      (() => { const g = grid(num('loads.db24.W', '총중량 W', { unit: 'kN' }), num('loads.db24.f', '재하계수'), num('loads.db24.ca', '접지 짧은변', { unit: 'm' }), num('loads.db24.cb', '접지 긴변', { unit: 'm' })); return [useHead('loads.db24.use', '표준트럭하중 (KL-510)', g), g]; })(),
+      
       (() => {
         // 추가하중 : 머리글 체크 = 전체 적용 / 한 세트 = 하중 이름 · 하중 형태 · 하중 크기 · 하중 재하 길이 × 폭 · 재하계수 / + 버튼으로 세트 추가
         const wrap = h('div', { class: 'psmwrap' });
@@ -4347,72 +4196,6 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
     return `<svg class="vfig bmfig" viewBox="0 0 300 142" role="img" aria-label="추가하중 개략도">${o.join('')}</svg>`;
   }
 
-  /* 표준트럭하중(KL-510) 입력 · 재하 위치 그림 : (위) 트럭 평면 — 축하중 · 축간거리 · 윤간거리 / (아래) 복공판 평면 위 재하 위치 (입력값 연동)
-     KDS 24 12 21 4.3.1.3 그림 4.3-1 : 전륜 48 · 중륜1 135 · 중륜2 135 · 후륜 192 kN , 축간거리 3.6 / 1.2 / 7.2 m (이상) , 윤간거리 1.8 m */
-  let klHL = null;   // 축간거리 · 윤간거리 입력란 선택 시 그림에서 해당 치수를 강조
-  function setKlHL(k) { if (k === klHL) return; klHL = k; document.querySelectorAll('.klfigbox').forEach(b => { b.innerHTML = klFig(); }); }
-  function klFig() {
-    const inp = S.inp, l = inp.loads.db24, ax = E.ax2Cfg(inp), Lm = inp.sec.L / 100, Bm = inp.sec.B / 100, f = v => v.toFixed(1);
-    const nf = (v, d) => { const t = (Math.round(v * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d); return t.indexOf('.') >= 0 ? t.replace(/0+$/, '').replace(/\.$/, '') : t; };
-    const Pr = +l.axR > 0 ? l.axR / 2 : (+l.f || 0) * (+l.W || 0), Pm = Pr * ax.r, Pf = Pr * ax.rf;      // 바퀴 1개 하중 (kN, 충격 제외) : 후륜 · 중륜 · 전륜(= 후륜 × 48 / 192)
-    const o = [];
-    const ln = (x1, y1, x2, y2, c) => o.push(`<line class="${c}" x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}"/>`);
-    const tx = (x, y, t, a, c) => o.push(`<text class="${c || 'vt'}" x="${f(x)}" y="${f(y)}" text-anchor="${a || 'middle'}">${t}</text>`);
-    const rc = (x, y, w, h, c) => o.push(`<rect class="${c}" x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}"/>`);
-    const dimH = (xa, xb, y, yRef, s_, up, hot) => { const Hc = hot ? ' hot' : ''; ln(xa, yRef, xa, y + (up ? -3 : 3), 'vx' + Hc); ln(xb, yRef, xb, y + (up ? -3 : 3), 'vx' + Hc); ln(xa, y, xb, y, 'vl' + Hc);
-      [xa, xb].forEach(x => { ln(x - 3, y + 3, x + 3, y - 3, 'vs' + Hc); ln(x, y - 4, x, y + 4, 'vp' + Hc); }); tx((xa + xb) / 2, up ? y - 5 : y + 12, s_, 'middle', 'vt' + Hc); };
-    const HL = klHL, hd1 = HL === 'ax2.d1', hs = HL === 'ax2.s', hd3 = HL === 'ax2.d3', hwb = HL === 'ax2.wb', ca = +l.ca || 0.2309, cb = +l.cb || 0.5773, rs = Math.sqrt(ax.r);
-    // ---- (1) KL-510 트럭 평면 ----
-    const tot = ax.d1 + ax.s + ax.d3, sc = Math.min(40, 480 / tot), X0 = 56, cy = 112, wy = 36 * 0.9, pos = [0, ax.d1, ax.d1 + ax.s, tot], nm = ['전륜', '중륜 1', '중륜 2', '후륜'], P1 = [Pf, Pm, Pm, Pr], anc = ['start', 'end', 'start', 'end'];
-    tx(8, 14, 'KL-510 표준트럭 (KDS 24 12 21 그림 4.3-1)  —  바퀴 1개 하중은 충격 제외', 'start', 'vt kb');
-    rc(X0 - 22, cy - wy - 14, tot * sc + 44, 2 * wy + 28, 'kp');
-    tx(X0 + (ax.d1 + ax.s + ax.d3 * 0.5) * sc, cy + 4, '←  차량 진행 방향', 'middle', 'kt');
-    pos.forEach((m, i) => { const x = X0 + m * sc, ax_ = anc[i];
-      ln(x, cy - wy, x, cy + wy, 'vl'); rc(x - 5, cy - wy - 11, 10, 22, 'kw'); rc(x - 5, cy + wy - 11, 10, 22, 'kw');
-      const tx0 = ax_ === 'end' ? x + 5 : x - 5;
-      tx(tx0, 30, nm[i], ax_, 'vt kb'); tx(tx0, 43, '축 ' + nf(2 * P1[i], 1) + ' kN', ax_, 'kt'); tx(tx0, 55, '바퀴 ' + nf(P1[i], 1) + ' kN', ax_, 'kt'); });
-    const yd = cy + wy + 34; dimH(X0, X0 + ax.d1 * sc, yd, cy + wy + 14, nf(ax.d1, 2) + ' m', false, hd1); dimH(X0 + ax.d1 * sc, X0 + (ax.d1 + ax.s) * sc, yd, cy + wy + 14, nf(ax.s, 2) + ' m', false, hs); dimH(X0 + (ax.d1 + ax.s) * sc, X0 + tot * sc, yd, cy + wy + 14, nf(ax.d3, 2) + ' m', false, hd3);
-    const xv = X0 + tot * sc + 40; const Hw = hwb ? ' hot' : ''; ln(X0 + tot * sc + 6, cy - wy, xv + 4, cy - wy, 'vx' + Hw); ln(X0 + tot * sc + 6, cy + wy, xv + 4, cy + wy, 'vx' + Hw); ln(xv, cy - wy, xv, cy + wy, 'vl' + Hw); ln(xv - 3, cy - wy + 3, xv + 3, cy - wy - 3, 'vs' + Hw); ln(xv - 3, cy + wy + 3, xv + 3, cy + wy - 3, 'vs' + Hw);
-    tx(xv + 8, cy - 2, '윤간거리', 'start', 'kt' + Hw); tx(xv + 8, cy + 12, nf(ax.wb, 2) + ' m', 'start', 'vt' + Hw);
-    // ---- (2) 복공판 재하 위치 (평면) ----
-    const panels = [], CN = ['', '①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨'], lbl = (no, t) => CN[no] + ' ' + t;
-    const mxp = (s_, P, dir, scl) => { const half = (dir === 'p' ? ca : cb) * (scl || 1) / 2, mp = E.pairMaxPos(Lm, s_, half), w1 = mp.x1 - Lm / 2; return { w: [[w1, P, dir, scl], [w1 + s_, P, dir, scl]], s: s_, c0: w1 + s_ / 2, clamp: mp.clamped, off: Math.abs(w1) < Math.abs(w1 + s_) ? w1 : w1 + s_ }; };       // 최대 모멘트 위치 : 두 바퀴 중심이 지간 중앙에서 s/4 이동
-    // 번호 순서 : ① 후륜 1바퀴(평행) ② 후륜 1바퀴(직교) ③ 중륜 대칭 ④ 중륜 최대모멘트 ⑤ 인접 차로 대칭 ⑥ 인접 차로 최대모멘트 ⑦ 후륜 좌우 대칭 ⑧ 후륜 좌우 최대모멘트
-    panels.push({ no: 1, t: lbl(1, '길이 방향(차량 평행) · 후륜 1바퀴'), w: [[0, Pr, 'p']] });
-    panels.push({ no: 2, t: lbl(2, '폭 방향(차량 직교) · 후륜 1바퀴'), w: [[0, Pr, 'o']] });
-    if (ax.active) panels.push({ no: 3, t: lbl(3, '길이 방향 · 중륜 1·2'), w: [[-ax.s / 2, Pm, 'p', rs], [ax.s / 2, Pm, 'p', rs]], s: ax.s, hot: hs });
-    if (ax.active) panels.push(Object.assign({ no: 4, t: lbl(4, '길이 방향 · 중륜 1·2') }, mxp(ax.s, Pm, 'p', rs)));
-    if (ax.activeW) panels.push({ no: 5, t: lbl(5, '폭 방향 · 후륜 좌우 2바퀴'), w: [[-ax.wb / 2, Pr, 'o'], [ax.wb / 2, Pr, 'o']], s: ax.wb, hot: hwb });
-    if (ax.activeW) panels.push(Object.assign({ no: 6, t: lbl(6, '폭 방향 · 후륜 좌우 2바퀴') }, mxp(ax.wb, Pr, 'o')));
-    if (ax.activeA) {
-      const Pa = Pr * ax.kml;
-      panels.push({ no: 7, t: lbl(7, '폭 방향 · 인접 차로 2대 (다차로)'), w: [[-ax.sAdj / 2, Pa, 'o'], [ax.sAdj / 2, Pa, 'o']], s: ax.sAdj });
-      panels.push(Object.assign({ no: 8, t: lbl(8, '폭 방향 · 인접 차로 2대 (다차로)') }, mxp(ax.sAdj, Pa, 'o')));
-    }
-    panels.sort((a_, b_) => a_.no - b_.no);
-    const bxL = X0 - 22, bxR = X0 + tot * sc + 22, PW = 316, rowH = Array.from({ length: Math.ceil(panels.length / 2) }, (_, r) => (panels.slice(2 * r, 2 * r + 2).some(q => q.off !== undefined) ? 178 : 150)), rowTop = rowH.map((_, r) => rowH.slice(0, r).reduce((a_, b_) => a_ + b_, 0)), HT = rowH.reduce((a_, b_) => a_ + b_, 0), y0 = 216, k = Math.min(200 / Lm, 62 / Bm);
-    tx(8, y0 - 8, '복공판 재하 위치 (평면) — 재하 중심은 복공판 중앙, 지간장 L 기준', 'start', 'vt kb');
-    panels.forEach((pn, i) => {
-      const W = Lm * k, H = Bm * k, ox = i % 2 === 0 ? bxL : bxR - W, oy = y0 + rowTop[Math.floor(i / 2)] + 22;       // 왼쪽 열 = 트럭 박스 좌측선, 오른쪽 열 = 트럭 박스 우측선에 맞춤
-      tx(ox, oy - 8, pn.t, 'start', 'vt');
-      rc(ox, oy, W, H, 'kp');
-      pn.w.forEach(([dx, P, dir, scl]) => { const q = scl || 1, wl = (dir === 'p' ? ca : cb) * q, wh = (dir === 'p' ? cb : ca) * q, cx = ox + W / 2 + dx * k, cyy = oy + H / 2;
-        rc(cx - wl * k / 2, cyy - wh * k / 2, wl * k, wh * k, 'kw'); tx(cx, cyy - wh * k / 2 - 3, nf(P, 1) + ' kN', 'middle', 'kt'); });
-      let yy = oy + H + 16;
-      if (pn.s) { const cc = ox + W / 2 + (pn.c0 || 0) * k; dimH(cc - pn.s * k / 2, cc + pn.s * k / 2, yy, oy + H / 2, nf(pn.s, 2) + ' m', false, pn.hot); yy += 28; }
-      if (pn.off !== undefined) { const xa = ox + W / 2, xb = ox + W / 2 + pn.off * k; ln(xa, oy, xa, oy + H + 4, 'vx'); dimH(Math.min(xa, xb), Math.max(xa, xb), yy, oy + H + 4, nf(Math.abs(pn.off), 2) + ' m'); yy += 28; }
-      dimH(ox, ox + W, yy, oy + H + 4, 'L = ' + nf(Lm, 2) + ' m');
-    });
-    const msgs = [];
-    if (ax.on && ax.otherFit) msgs.push('[주의] 전륜-중륜1 또는 중륜2-후륜 축간거리가 지간장 이하입니다. 해당 축 조합은 자동 검토되지 않으므로 별도 검토가 필요합니다.');
-    const n1 = v => { const t = nf(v, 2); return t.indexOf('.') < 0 ? t + '.0' : t; };
-    const rows = Math.ceil(panels.length / 2), note = ax.activeA ? '※ ⑦·⑧ 인접 차로 바퀴 간격 = 차로폭 ' + n1(ax.lane) + ' - 윤간거리 ' + n1(ax.wb) + ' = ' + n1(ax.sAdj) + ' m' : '', note3 = panels.some(q => q.clamp) ? '※ ' + panels.filter(q => q.clamp).map(q => CN[q.no]).join('·') + ' 바퀴 접지면이 지점 밖으로 나가지 않도록 위치를 보정 (바퀴 간격 유지)' : '', note2 = ax.active || ax.activeW || ax.activeA ? '※ ④·⑥·⑧ 최대 모멘트 위치 : 바퀴 2개의 중심(합력 위치)이 지간 중앙에서 s/4 이동한 배치' : '', base = y0 + HT + (note ? 14 : 0) + (note2 ? 14 : 0) + (note3 ? 14 : 0), Ht = base + (msgs.length ? 14 + 13 * (msgs.length - 1) : 4);
-    if (note) tx(bxL, base - 4 - (note2 ? 14 : 0) - (note3 ? 14 : 0), note, 'start', 'kt');
-    if (note2) tx(bxL, base - 4 - (note3 ? 14 : 0), note2, 'start', 'kt');
-    if (note3) tx(bxL, base - 4, note3, 'start', 'kt');
-    msgs.forEach((m, i) => tx(8, Ht - 2 - 13 * (msgs.length - 1 - i), m, 'start', 'kt'));
-    return `<svg class="vfig klfig" viewBox="0 0 660 ${Ht + 6}" role="img" aria-label="표준트럭하중 KL-510 입력 및 재하 위치">${o.join('')}</svg>`;
-  }
   function vehFig(kind, compact) {
     // 본 페이지 단면 그림과 같은 치수선 스타일 (빗금 tick + 양끝 직각선 + 연한 보조선)
     // compact : 작업하중 입력부의 요약표용 (주요 치수만, 더 작게)
@@ -4582,7 +4365,7 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
   }
 
   /* =====================  탭 2 : 2D 계산  ===================== */
-  function buildTwoD() { return h('div', { class: 'tabpane', id: 'pane-2d' }, h('div', { id: 'kpi2d', class: 'kpis' }), MULTIAX && h('section', { class: 'card' }, h('h3', { text: '표준트럭하중 (KL-510) 입력 · 재하 위치' }), h('p', { class: 'sub', text: '2D 구조계산에 적용되는 KL-510 바퀴 하중과 복공판 위 재하 위치입니다. 입력은 1. 설계조건에서 수정합니다.' }), h('div', { class: 'klfigbox', html: klFig() })), h('div', { class: 'rpt card', id: 'rpt2d' })); }
+  function buildTwoD() { return h('div', { class: 'tabpane', id: 'pane-2d' }, h('div', { id: 'kpi2d', class: 'kpis' }), h('div', { class: 'rpt card', id: 'rpt2d' })); }
   function reportState(lite) { return { inp: S.inp, c2: C.c2, c3: C.c3, model: C.model, valid: C.valid, images: lite ? liteImages() : collectImages() }; }
   function liteImages() { const sc = RP.drawSection(document, S.inp); return { sec: { url: sc.toDataURL('image/png'), w: sc.width, h: sc.height } }; }
   function sliceBlocks(B, from, to) {
@@ -4703,7 +4486,7 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
         const nk = v === 'DB' ? 'DB' : v === 'TC' ? 'TC' : v === 'CR' ? 'CR' : 'PSM', k = nk === 'PSM' ? parseInt(v.slice(1), 10) : 0;
         if (nk !== (c.kind || 'DB')) { c.kind = nk; c.comb = tmpComb(nk, taken); if (AUTO_NAME.test(c.name || '')) c.name = nk === 'DB' ? 'Live(KL-510)' : nk === 'TC' ? 'Live(Crane)' : nk === 'CR' ? 'Live(Crawler)' : 'Live(Add)'; if (nk !== 'PSM') delete c.idx; }
         if (nk === 'PSM') c.idx = k;
-        if (c.type !== 2) c.type = 1; if (nk !== 'DB') delete c.ax;
+        if (c.type !== 2) c.type = 1; 
         if (nk === 'TC') { S.inp.loads.truckCr.use = true; const el = $('[data-path="loads.truckCr.use"]'); if (el) el.checked = true; }
         if (nk === 'CR') { S.inp.loads.crawler.use = true; const el = $('[data-path="loads.crawler.use"]'); if (el) el.checked = true; }
         if (nk === 'PSM') { S.inp.loads.psm.use = true; const el = $('[data-path="loads.psm.use"]'); if (el) el.checked = true; }
@@ -4712,7 +4495,9 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
       const show = h('button', { type: 'button', class: 'cshow tgl', title: '켜면 해석모델 평면(x-y)에 이 재하 위치를 표시합니다' }); const paint = () => { const on = c.show !== false; show.classList.toggle('on', on); show.setAttribute('aria-pressed', on ? 'true' : 'false'); show.textContent = on ? '표시' : '숨김'; };
       paint(); show.addEventListener('click', () => { c.show = c.show === false; paint(); changed(false); });
       const dTxt = c.kind === 'PSM' ? ['1 (길이 x)', '2 (길이 y)'] : c.kind === 'TC' ? ['1 (L 방향 x)', '2 (L 방향 y)'] : c.kind === 'CR' ? ['1 (궤도 길이 x)', '2 (궤도 길이 y)'] : ['1 (긴 변 x)', '2 (긴 변 y)'];
-      const dir = (() => { const isDB = c.kind !== 'PSM' && c.kind !== 'TC' && c.kind !== 'CR', t = h('select', { class: 's' }, ...[[1, dTxt[0], 0], [4, '1 (긴 변 x) · 후륜 좌우 2바퀴', 1], [8, '1 (긴 변 x) · 후륜 좌우 2바퀴 (최대 모멘트 위치)', 1], [5, '1 (긴 변 x) · 인접 차로 2대 (대칭)', 1], [9, '1 (긴 변 x) · 인접 차로 2대 (최대 모멘트 위치)', 1], [2, dTxt[1], 0], [3, '2 (긴 변 y) · 중륜 2축', 1], [7, '2 (긴 변 y) · 중륜 2축 (최대 모멘트 위치)', 1]].filter(o => !o[2] || (isDB && MULTIAX)).map(o => h('option', { value: o[0], text: o[1] }))); t.value = c.type === 2 ? (isDB && c.ax === 2 ? 3 : isDB && c.ax === 5 ? 7 : 2) : (isDB && c.ax === 2 ? 4 : isDB && c.ax === 3 ? 5 : isDB && c.ax === 4 ? 6 : isDB && c.ax === 6 ? 8 : isDB && c.ax === 7 ? 9 : 1); t.addEventListener('change', () => { const v = parseInt(t.value, 10); c.type = v === 1 || (v >= 4 && v !== 7) ? 1 : 2; if (v === 3 || v === 4) c.ax = 2; else if (v === 5) c.ax = 3; else if (v === 6) c.ax = 4; else if (v === 7) c.ax = 5; else if (v === 8) c.ax = 6; else if (v === 9) c.ax = 7; else delete c.ax; changed(true); buildCaseTable(); }); return t; })();
+      
+      const dir = (() => { const t = h('select', { class: 's' }, h('option', { value: 1, text: dTxt[0] }), h('option', { value: 2, text: dTxt[1] })); t.value = c.type === 2 ? 2 : 1; t.addEventListener('change', () => { c.type = parseInt(t.value, 10); changed(true); buildCaseTable(); }); return t; })();
+      
       const tr = h('tr', null, h('td', { class: 'kcell' }, show, kind), h('td', null, mk('name')), h('td', null, h('output', { class: 'ro s', title: '하중값 (충격 포함, kN/m²) — 이 케이스에 재하되는 압력 (자동 계산)' }, pv(c))), h('td', null, dir), h('td', null, mk('cx', 'number')), h('td', null, mk('cy', 'number')), h('td', null, h('button', { class: 'btn sm', text: '삭제', disabled: nAct(c) <= 1, title: nAct(c) <= 1 ? '설계하중에서 체크한 하중은 재하 케이스가 최소 1개 필요합니다 (삭제하려면 설계하중 체크를 해제하세요)' : '', onclick: () => { cs.splice(cs.indexOf(c), 1); editCase = null; changed(true); buildCaseTable(); } })));
       tr.addEventListener('focusin', e => { if (e.target.type === 'checkbox' || e.target.tagName === 'BUTTON') return; if (editCase !== c) { editCase = c; if (c.show === false && C && C.model) redrawPlan(); } });
       tr.addEventListener('focusout', e => { if (tr.contains(e.relatedTarget) && e.relatedTarget.type !== 'checkbox' && e.relatedTarget.tagName !== 'BUTTON') return; if (editCase === c) { editCase = null; if (c.show === false && C && C.model) redrawPlan(); } });
@@ -5392,7 +5177,6 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
   const psmRedraw = [];                                   // 추가하중 개략도 다시 그리기
   function refreshAll(structural) {
     psmRedraw.forEach(fn => fn());
-    document.querySelectorAll('.klfigbox').forEach(b => { b.innerHTML = klFig(); });
     refreshStatus(); refreshCond(); refreshTwoD();
     if (S.tab === 'mct') refreshMct();
     if (S.tab === 'res') { refreshResults(); }
@@ -5449,8 +5233,6 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
       h('span', { id: 'saveState', class: 'savestate' })));
     rebuildAll(); renderSaveState(); initFileLink();
   }
-  { const klKey = e => { const p = e.target && e.target.getAttribute && e.target.getAttribute('data-path'); return /^loads\.db24\.ax2\.(d1|s|d3|wb)$/.test(p || '') ? p.slice(11) : null; };
-    document.addEventListener('focusin', e => { const k = klKey(e); if (k) setKlHL(k); }); document.addEventListener('focusout', e => { if (klKey(e)) setKlHL(null); }); }
   document.addEventListener('keydown', e => { if (e.key === 'F1' && window.TBManual) { e.preventDefault(); window.TBManual.open(); } });
   // 인쇄 / PDF : 접어 둔 세부보기를 모두 펼쳐서 출력한 뒤 원래 상태로 복원
   let detOpened = [];
