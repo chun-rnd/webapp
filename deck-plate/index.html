@@ -274,6 +274,7 @@ pre.pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;pad
  */
 (function (root) {
   'use strict';
+  const CRANE_PARTIAL = true;     // 크레인 접지 길이가 지간장보다 짧으면 접지 길이만큼만 재하 
 
   /* ---------- 유틸 ---------- */
   const round = (x, n) => { const f = Math.pow(10, n || 0); return Math.round((x + Number.EPSILON * Math.sign(x)) * f) / f; };
@@ -480,13 +481,11 @@ pre.pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;pad
     const dumpMix = { label: dmLabel, use: lf.dump || lf.mix, Pmax, P: T87, M: T87 * Lm / 4, V: T87, kind: 'point' };
 
     const crw = crW * i1;
-    
-    const crawler = { label: '크롤러 크레인', use: lf.crawler, P: crP, wm2: crWm2, bEff: crBe, w0: crW, w: crw, M: round(crw * Lm * Lm / 8, 3), V: round(crw * Lm / 2, 3), kind: 'udl' };
-    
+    const crA = CRANE_PARTIAL ? Math.min(+l.crawler.a || Lm, Lm) : Lm, crPart = crA < Lm - 1e-9;       // 재하 길이 a (접지 길이, 지간장 초과 시 지간장)
+    const crawler = { label: '크롤러 크레인', use: lf.crawler, P: crP, wm2: crWm2, bEff: crBe, w0: crW, w: crw, aEff: crA, part: crPart, M: round(crPart ? crw * crA / 8 * (2 * Lm - crA) : crw * Lm * Lm / 8, 3), V: round(crPart ? crw * crA / 2 : crw * Lm / 2, 3), kind: 'udl' };
     const tcw = tcW * i1;
-    
-    const truckCr = { label: '트럭 크레인', use: lf.truckCr, P: tcP, area: tcA, bEff: tcBe, wm2: tcWm2, w0: tcW, w: tcw, M: round(tcw * Lm * Lm / 8, 3), V: round(tcw * Lm / 2, 3), kind: 'udl' };
-    
+    const tcL = CRANE_PARTIAL ? Math.min(+l.truckCr.padL || Lm, Lm) : Lm, tcPart = tcL < Lm - 1e-9;
+    const truckCr = { label: '트럭 크레인', use: lf.truckCr, P: tcP, area: tcA, bEff: tcBe, wm2: tcWm2, w0: tcW, w: tcw, aEff: tcL, part: tcPart, M: round(tcPart ? tcw * tcL / 8 * (2 * Lm - tcL) : tcw * Lm * Lm / 8, 3), V: round(tcPart ? tcw * tcL / 2 : tcw * Lm / 2, 3), kind: 'udl' };
 
     const dbP = db24Wheel(l.db24);
     const Pf = dbP * i1;
@@ -580,7 +579,8 @@ pre.pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;pad
     const wd = D.wself;
     const d_dead = 5 * wd * Math.pow(Lmm, 4) / (384 * EI);
     const wl = Math.max(ld.live.crawler.use ? ld.live.crawler.w : 0, ld.live.truckCr.use ? ld.live.truckCr.w : 0);
-    const d_live1 = 5 * wl * Math.pow(Lmm, 4) / (384 * EI);
+    const crD = c => (c.use ? (c.part ? (c.w * c.aEff) * 1000 * (8 * Math.pow(ld.Lm, 3) - 4 * ld.Lm * c.aEff * c.aEff + Math.pow(c.aEff, 3)) * 1e9 / (384 * EI) : 5 * c.w * Math.pow(Lmm, 4) / (384 * EI)) : 0);
+    const d_live1 = (ld.live.crawler.part || ld.live.truckCr.part) ? Math.max(crD(ld.live.crawler), crD(ld.live.truckCr)) : 5 * wl * Math.pow(Lmm, 4) / (384 * EI);
     const d1 = d_dead + d_live1;
     const Pp = Math.max(ld.live.dumpMix.use ? ld.live.dumpMix.P : 0, ld.live.db24.use ? ld.live.db24.P : 0);
     const d_live2pt = Pp * 1000 * Math.pow(Lmm, 3) / (48 * EI);
@@ -1904,9 +1904,9 @@ pre.pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;pad
     const l5 = [];
     if (lf.dump) l5.push(ptL(lo.dump.name, lo.dump.f2, lo.dump.W, lo.dump.f2 * lo.dump.W, lf.dump));
     if (lf.mix) l5.push(ptL(lo.mix.name, lo.mix.f2, lo.mix.W, lo.mix.f2 * lo.mix.W, lf.mix));
-    if (lf.crawler) l5.push('- ' + lo.crawler.name + ' : w = ' + f(lo.crawler.f, 2) + ' × ' + f(lo.crawler.W, 0) + ' / (' + fv(lo.crawler.a) + ' × ' + fv(lo.crawler.b) + ') × ' + fv(lv.crawler.bEff) + ' × ' + ip + ' = ' + f(lv.crawler.w, 3) + ' kN/m' + ('   →   M = w·L²/8 = ' + U(f(lv.crawler.M, 3) + ' kN·m') + ' ,  V = w·L/2 = ' + U(f(lv.crawler.V, 3) + ' kN')));
-    if (lf.truckCr) l5.push('- ' + lo.truckCr.name + ' : w = ' + f(lo.truckCr.f, 2) + ' × ' + f(lo.truckCr.W, 0) + ' / (' + fv(lo.truckCr.padB) + ' × ' + fv(lo.truckCr.padL) + ') × ' + fv(lv.truckCr.bEff) + ' × ' + ip + ' = ' + f(lv.truckCr.w, 3) + ' kN/m' + ('   →   M = w·L²/8 = ' + U(f(lv.truckCr.M, 3) + ' kN·m') + ' ,  V = w·L/2 = ' + U(f(lv.truckCr.V, 3) + ' kN')));
-    if (l5.length) { p((++no) + ') 작업하중', { bold: true }); B.push({ t: 'eq', lines: l5.flatMap(l => fit(l))  }); }   // 부분재하 : (재하길이 …)를 M·V 줄 뒤에 이어 씀
+    if (lf.crawler) l5.push('- ' + lo.crawler.name + ' : w = ' + f(lo.crawler.f, 2) + ' × ' + f(lo.crawler.W, 0) + ' / (' + fv(lo.crawler.a) + ' × ' + fv(lo.crawler.b) + ') × ' + fv(lv.crawler.bEff) + ' × ' + ip + ' = ' + f(lv.crawler.w, 3) + ' kN/m' + (lv.crawler.part ? '   →   M = w·a/8·(2L - a) = ' + U(f(lv.crawler.M, 3) + ' kN·m') + ' ,  V = w·a/2 = ' + U(f(lv.crawler.V, 3) + ' kN') + '   (재하길이 a = ' + f(lv.crawler.aEff, 2) + ' m < L)' : '   →   M = w·L²/8 = ' + U(f(lv.crawler.M, 3) + ' kN·m') + ' ,  V = w·L/2 = ' + U(f(lv.crawler.V, 3) + ' kN')));
+    if (lf.truckCr) l5.push('- ' + lo.truckCr.name + ' : w = ' + f(lo.truckCr.f, 2) + ' × ' + f(lo.truckCr.W, 0) + ' / (' + fv(lo.truckCr.padB) + ' × ' + fv(lo.truckCr.padL) + ') × ' + fv(lv.truckCr.bEff) + ' × ' + ip + ' = ' + f(lv.truckCr.w, 3) + ' kN/m' + (lv.truckCr.part ? '   →   M = w·a/8·(2L - a) = ' + U(f(lv.truckCr.M, 3) + ' kN·m') + ' ,  V = w·a/2 = ' + U(f(lv.truckCr.V, 3) + ' kN') + '   (재하길이 a = ' + f(lv.truckCr.aEff, 2) + ' m < L)' : '   →   M = w·L²/8 = ' + U(f(lv.truckCr.M, 3) + ' kN·m') + ' ,  V = w·L/2 = ' + U(f(lv.truckCr.V, 3) + ' kN')));
+    if (l5.length) { p((++no) + ') 작업하중', { bold: true }); B.push({ t: 'eq', lines: l5.flatMap(l => { const k = l.indexOf('   →   M = w·a/8'); return k > 0 ? [l.slice(0, k), '   → ' + l.slice(k + 7)] : fit(l); }) }); }   // 부분재하 : (재하길이 …)를 M·V 줄 뒤에 이어 씀
     if (lf.db24) {
       p((++no) + ') 표준트럭하중 (KL-510, 차량하중)' + ('' ), { bold: true });
       
@@ -1959,7 +1959,18 @@ pre.pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;pad
     h2('2.4 처짐검토');
     const df = c2.defl;
     p('가. 크롤러 크레인·트럭 크레인 접지하중', { bold: true });
-    
+    if (c2.ld.live.crawler.part || c2.ld.live.truckCr.part) {
+      const ls = [], Lm_ = c2.ld.Lm, qs = [['크롤러 크레인', c2.ld.live.crawler], ['트럭 크레인', c2.ld.live.truckCr]].filter(x => x[1].use);
+      qs.forEach(([nm, q], k) => {
+        const dl = q.part ? (q.w * q.aEff) * 1000 * (8 * Math.pow(Lm_, 3) - 4 * Lm_ * q.aEff * q.aEff + Math.pow(q.aEff, 3)) * 1e9 / (384 * df.EI) : 5 * q.w * Math.pow(ld.Lmm, 4) / (384 * df.EI);
+        const hd = 'δ1-' + (k + 1) + ' (' + nm + ') ', wtx = '(w = ' + f(q.w, 3) + ' N/mm' + (q.part ? ' ,  W = w·a ,  a = ' + f(q.aEff * 1000, 0) + ' mm' : '') + ')';
+        if (q.part) {   // 부분재하 : 식과 수치 대입을 두 줄로 (수치 줄의 '='를 윗줄 '='에 맞춤)
+          ls.push(hd + '= 5·wd·L⁴ / (384EI) + W·(8L³ - 4L·a² + a³) / (384EI)');
+          ls.push('\u27ea' + hd + '\u27eb= ' + f(df.d_dead, 4) + ' + ' + f(dl, 4) + ' = ' + f(df.d_dead + dl, 4) + ' mm     ' + wtx);
+        } else ls.push(hd + '= 5·wd·L⁴ / (384EI) + 5·w·L⁴ / (384EI) = ' + f(df.d_dead, 4) + ' + ' + f(dl, 4) + ' = ' + f(df.d_dead + dl, 4) + ' mm     ' + wtx); });
+      ls.push('δ1 = MAX(' + qs.map((x, k) => 'δ1-' + (k + 1)).join(' , ') + ') = ' + U(f(df.d1, 4) + ' mm') + '     (wd = ' + f(D.wself, 4) + ' N/mm ,  EI = ' + df.EI.toExponential(4) + ' N·mm²)');
+      B.push({ t: 'eq', lines: ls.flatMap(l => l.charAt(0) === '\u27ea' || l.indexOf('δ1 = MAX') < 0 ? [l] : fit(l)) });
+    } else
         eq('δ1 = 5·wd·L⁴ / (384EI) + 5·wl·L⁴ / (384EI) = ' + f(df.d_dead, 4) + ' + ' + f(df.d_live1, 4) + ' = ' + U(f(df.d1, 4) + ' mm') + '     (wd = ' + f(D.wself, 4) + ' N/mm ,  wl = ' + f(df.wl, 3) + ' N/mm ,  EI = ' + df.EI.toExponential(4) + ' N·mm²)');
     p('나. 덤프트럭·레미콘·차량하중·표준트럭하중', { bold: true });
     
@@ -2017,7 +2028,9 @@ pre.pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;pad
     i3.psms.forEach(ps => eq('- ' + ps.label + ' : P = ' + f(ps.Pf, 0) + ' × (1+' + f(i3.im.adopt, 2) + ') = ' + f(ps.Pt, 2) + ' kN ,  면적 ' + f(ps.pa, 2) + ' × ' + f(ps.pb, 2) + ' = ' + f(ps.area, 3) + ' m²  →  ' + f(ps.p, 1) + ' kN/m²' + (ps.clipped ? '  (복공판 제원 초과 → 복공판 위의 부분만 재하)' : '')));
     p('3.3.3 하중재하', { bold: true });
     const wr = M.patches.map(pp => [pp.name, pp.kind === 'DB' ? (pp.type === 1 ? '표준트럭 직교 (CASE 1)' : '표준트럭 평행 (CASE 2)')  : pp.kind === 'TC' ? '트럭 크레인' : pp.kind === 'CR' ? '크롤러 크레인' : (i3.psms[pp.idx] ? i3.psms[pp.idx].label : '추가하중'), f(pp.rx, 1) + ' , ' + f(pp.ry, 1), f(pp.dx, 1) + ' × ' + f(pp.dy, 1), f((pp.kind === 'DB' ? i3.wheelP : pp.kind === 'TC' ? i3.tcPt : pp.kind === 'CR' ? i3.craneP : (i3.psms[pp.idx] ? i3.psms[pp.idx].pClip : 0)), 2)]);
+    
     tbl(['하중 케이스', '구분', '재하 중심 x , y\n(mm, 복공판 중앙 기준)', '재하 면적 (mm)', '압력 (kN/m²)'], wr, { widths: [19, 22, 23.9, 18, 17.1], align: 'llcrr' });
+    
     if (M.snapNotes && M.snapNotes.length) p('※ 하중 재하 영역의 경계(x·y 방향)는 요소 분할선(Web 사이 균등분할선)에 맞추어 조정하였으며, 하중 총량이 같도록 압력을 환산하였다.', {});
     { const its = []; for (let q = 0; img['load_' + q]; q++) its.push({ img: img['load_' + q], cap: '그림 3.2 ' + (img['load_' + q].cap || '') }); if (its.length) B.push({ t: 'imgs', items: its, wcm: 7.7 }); }
     h2('3.4 응력검토');
@@ -2091,9 +2104,9 @@ pre.pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;pad
           break;
         }
         case 'note': out.push('<p class="note">' + esc(b.text) + '</p>'); break;
-        case 'eq': out.push('<div class="eq">' + b.lines.map(l => '<div>' + esc(l).replace(/\u27ea(.*?)\u27eb/g, '<span style="visibility:hidden">$1</span>').replace(/\u27e6/g, '<u>').replace(/\u27e7/g, '</u>').replace(/\(N\.G\)/g, '<b style="color:#c00000">(N.G)</b>') + '</div>').join('') + '</div>'); break;
+        case 'eq': out.push('<div class="eq">' + b.lines.map(l => (l[0] === '\ue001' ? '<div style="text-align:right">' : '<div>') + esc(l.replace(/^\ue001/, '')).replace(/\u27ea(.*?)\u27eb/g, '<span style="visibility:hidden">$1</span>').replace(/\u27e6/g, '<u>').replace(/\u27e7/g, '</u>').replace(/\(N\.G\)/g, '<b style="color:#c00000">(N.G)</b>') + '</div>').join('') + '</div>'); break;
         case 'pb': out.push('<div class="pb"></div>'); break;
-        case 'imgs': out.push('<div class="figgrid">' + b.items.map(it => '<figure><img src="' + it.img.url + '" style="max-width:100%"><figcaption>' + esc(it.cap) + '</figcaption></figure>').join('') + '</div>'); break;
+        case 'imgs': out.push('<div class="figgrid"' + (b.cols ? ' style="grid-template-columns:repeat(' + b.cols + ',1fr)"' : '') + '>' + b.items.map(it => '<figure><img src="' + it.img.url + '" style="max-width:100%">' + (it.cap ? '<figcaption>' + esc(it.cap) + '</figcaption>' : '') + '</figure>').join('') + '</div>'); break;
         case 'img': out.push('<figure><img src="' + b.img.url + '" style="max-width:100%">' + (b.cap ? '<figcaption>' + esc(b.cap) + '</figcaption>' : '') + '</figure>'); break;
         case 'table': {
           const al = (b.align || '').split(''), w = b.widths, n = b.head.length;
@@ -2305,15 +2318,15 @@ pre.pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;pad
           else body.push(para(runsB(b.text, Object.assign({ b: b.bold }, O)), { keep: b.bold })); break;
         }
         case 'note': body.push(para(run(b.text, { sz: 17, color: '5B6A84' }), {})); break;
-        case 'eq': b.lines.forEach((l, i) => body.push(para(l.split(/(⟦.*?⟧|⟪.*?⟫|\(N\.G\))/).filter(Boolean).map(t => t[0] === '⟪' ? run(t.slice(1, -1), { sz: 19, color: 'F5F8FD' }) : t[0] === '⟦' ? run(t.slice(1, -1), { sz: 19, u: 1, color: '14203A' }) : t === '(N.G)' ? run(t, { sz: 19, b: true, color: 'C00000' }) : run(t, { sz: 19, color: '14203A' })).join(''), { shd: 'F5F8FD', bl: ['4B5563', 18, 6], ind: 140, keep: i < b.lines.length - 1, after: i === b.lines.length - 1 ? 120 : 0, before: i === 0 ? 60 : 0, line: 288 }))); break;
+        case 'eq': b.lines.forEach((l, i) => { const rj = l[0] === '\ue001'; if (rj) l = l.slice(1); body.push(para(l.split(/(⟦.*?⟧|⟪.*?⟫|\(N\.G\))/).filter(Boolean).map(t => t[0] === '⟪' ? run(t.slice(1, -1), { sz: 19, color: 'F5F8FD' }) : t[0] === '⟦' ? run(t.slice(1, -1), { sz: 19, u: 1, color: '14203A' }) : t === '(N.G)' ? run(t, { sz: 19, b: true, color: 'C00000' }) : run(t, { sz: 19, color: '14203A' })).join(''), { shd: 'F5F8FD', bl: ['4B5563', 18, 6], ind: 140, keep: i < b.lines.length - 1, after: i === b.lines.length - 1 ? 120 : 0, before: i === 0 ? 60 : 0, line: 288, jc: rj ? 'right' : undefined, indR: rj ? 140 : undefined })); }); break;
         case 'pb': body.push('<w:p><w:r><w:br w:type="page"/></w:r></w:p>'); break;
         case 'table': body.push(docxTable(b)); break;
         case 'imgs': {
-          const NB = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(k => '<w:' + k + ' w:val="nil"/>').join(''), cw = 4819;
-          for (let q = 0; q < b.items.length; q += 2) {
-            const cells = b.items.slice(q, q + 2).map(it => '<w:tc><w:tcPr><w:tcW w:w="' + cw + '" w:type="dxa"/><w:vAlign w:val="top"/></w:tcPr>' + imgXml(it.img, b.wcm) + para(run(it.cap, { sz: 17, b: true, color: '4D5C78' }), { jc: 'center', after: 40 }) + '</w:tc>');
-            while (cells.length < 2) cells.push('<w:tc><w:tcPr><w:tcW w:w="' + cw + '" w:type="dxa"/></w:tcPr>' + para('') + '</w:tc>');
-            body.push('<w:tbl><w:tblPr><w:tblW w:w="9638" w:type="dxa"/><w:jc w:val="center"/><w:tblBorders>' + NB + '</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="40" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="40" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="' + cw + '"/><w:gridCol w:w="' + cw + '"/></w:tblGrid><w:tr><w:trPr><w:cantSplit/></w:trPr>' + cells.join('') + '</w:tr></w:tbl>', para('', { after: 60, line: 120 }));
+          const NB = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(k => '<w:' + k + ' w:val="nil"/>').join(''), cw = Math.floor(9638 / (b.cols || 2)), nc = b.cols || 2;
+          for (let q = 0; q < b.items.length; q += nc) {
+            const cells = b.items.slice(q, q + nc).map(it => '<w:tc><w:tcPr><w:tcW w:w="' + cw + '" w:type="dxa"/><w:vAlign w:val="top"/></w:tcPr>' + imgXml(it.img, b.wcm) + (it.cap ? para(run(it.cap, { sz: 17, b: true, color: '4D5C78' }), { jc: 'center', after: 40 }) : '') + '</w:tc>');
+            while (cells.length < nc) cells.push('<w:tc><w:tcPr><w:tcW w:w="' + cw + '" w:type="dxa"/></w:tcPr>' + para('') + '</w:tc>');
+            body.push('<w:tbl><w:tblPr><w:tblW w:w="9638" w:type="dxa"/><w:jc w:val="center"/><w:tblBorders>' + NB + '</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="40" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="40" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>' + ('<w:gridCol w:w="' + cw + '"/>').repeat(nc) + '</w:tblGrid><w:tr><w:trPr><w:cantSplit/></w:trPr>' + cells.join('') + '</w:tr></w:tbl>', para('', { after: b.cols ? 0 : 60, line: 120 }));
           } break;
         }
         case 'img': {
