@@ -1985,11 +1985,9 @@ pre.pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;pad
 
     /* ---------- 3. 3D 구조해석 ---------- */
     const M = S.model, V = S.valid;
-    const cbs = ((inp.res3d && inp.res3d.combos) || []).filter(c => c.src === 'wasm' || c.src === 'import' || c.src === 'mixed' || c.srcS || c.srcD), srcOf = (c, k) => c[k] || (c.src === 'wasm' ? 'wasm' : c.src === 'import' ? 'midas' : null), lab = c => { const a = srcOf(c, 'srcS'), b = srcOf(c, 'srcD'), n = x => x === 'wasm' ? 'DEKSA' : 'MIDAS Civil'; return a === b || !a || !b ? n(a || b) : '응력 ' + n(a) + ' / 변위 ' + n(b); }, all = cbs.reduce((r, c) => r.concat([srcOf(c, 'srcS'), srcOf(c, 'srcD')]), []).filter(Boolean), hasW = all.includes('wasm'), hasM = all.includes('midas');
-    const PGM = hasW && !hasM ? 'DEKSA (Deck Element Kernel for Structural Analysis)' : hasW ? 'MIDAS Civil · DEKSA (Deck Element Kernel for Structural Analysis) 병용' : 'MIDAS Civil', PGMS = hasW && !hasM ? 'DEKSA' : hasW ? 'MIDAS Civil · DEKSA' : 'MIDAS Civil', MIXN = hasW && hasM ? ' [하중 조합별 : ' + cbs.map(c => c.id + ' ' + lab(c)).join(', ') + ']' : '';
     h1('3. 3D 구조해석');
     h2('3.1 단면제원 및 모델링');
-    p('해석 프로그램 : ' + PGM + MIXN + '  (판요소 모델, 단위 N·mm).  부재별 두께와 요소 구성은 아래와 같다.');
+    p('부재별 두께와 요소 구성은 아래와 같다.');
     const mt = inp.mct, pt = 'Plate (Thick, ' + (+mt.plateSub === 3 ? 'w/ DOF)' : 'w/o DOF)');
     tbl(['부재', '요소 종류', '두께 (mm)', '강종', '요소수'], [
       ['무늬강판 (DECK)', pt, f(s.td * 10, 1) + '  (offset +' + f(s.td * 5, 2) + ')', m.deckGrade, f(M.groups.DECK.length, 0)],
@@ -2001,7 +1999,7 @@ pre.pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;pad
     ], { widths: [24, 25, 14.84, 24, 12], align: 'lcccr' });
     eq('모델 규모 : 절점 ' + f(M.nodes.length, 0) + '개 ,  요소 ' + f(M.elems.length, 0) + '개  (L = ' + f(M.L, 0) + ' mm ,  B = ' + f(M.W, 0) + ' mm ,  H = ' + f(s.hw * 10, 0) + ' mm)',
       '경계조건 : 지점 x = ' + f(mt.supp, 0) + ' mm (Dx, Dy, Dz 구속) ,  x = ' + f(M.L - mt.supp, 0) + ' mm (Dy, Dz 구속) ,  받침판 하면 절점',
-      '자중 : ' + PGMS + ' 자동입력 (' + f((mt.swFactor - 1) * 100, 0) + '% 할증),  Web 간격 ' + f(M.pitch, 1) + (sc.bc.nL ? ' / ' + f(sc.bc.pitchL * 10, 1) : '') + ' mm');
+      '자중 : 해석 프로그램 자동입력 (' + f((mt.swFactor - 1) * 100, 0) + '% 할증),  Web 간격 ' + f(M.pitch, 1) + (sc.bc.nL ? ' / ' + f(sc.bc.pitchL * 10, 1) : '') + ' mm');
     imgBlk('model', '그림 3.1  해석모델 구성 (평면 · 측면 · 단면)', 15.5);
     h2('3.2 허용응력');
     tbl(['구분', '강종', '허용응력 (MPa)', '비고'], [
@@ -2011,7 +2009,7 @@ pre.pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;pad
     ], { widths: [14, 24, 28.8, 33.2], align: 'lccc' });
     h2('3.3 설계하중');
     p('3.3.1 고정하중', { bold: true });
-    eq('- 강재자중 : 해석 프로그램(' + PGMS + ')에서 자동입력 (' + f((mt.swFactor - 1) * 100, 0) + '% 할증)',
+    eq('- 강재자중 : 해석 프로그램에서 자동입력 (' + f((mt.swFactor - 1) * 100, 0) + '% 할증)',
       ...(i3.wadd > 0 ? ['- 부가하중 (작업원, 경량장비, 자재 및 공구 등) : wadd = ' + f(i3.wadd, 2) + ' kN/m²'] : []),       // 0 이면 출력하지 않음
       ...(inp.add.asphT > 0 ? ['- Asphalt Pavement (포장두께 ' + f(inp.add.asphT, 1) + ' cm) : wasp = ' + f(i3.asph, 3) + ' kN/m²'] : []));
     p('3.3.2 활하중', { bold: true });
@@ -5151,7 +5149,7 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
 
   /* =====================  탭 5 : 계산서  ===================== */
   function buildReportTab() {
-    const expCard = card('계산서 내보내기', '2D 계산, 3D 모델, 3D 결과(Contour 포함)를 Word 문서(.docx)와 pdf로 만듭니다. Word에서 바로 편집할 수 있습니다.',
+    const expCard = card('계산서 내보내기', '2D 계산, 3D 모델, 3D 결과(Contour 포함)를 Word 문서(.docx)로 만듭니다. Word에서 바로 편집할 수 있습니다.',
         h('div', { class: 'row' }, h('button', { class: 'btn primary', text: 'Word 계산서 (.docx) 내보내기', onclick: exportDocx }), h('button', { class: 'btn', text: '계산서 HTML 저장', onclick: exportHtml, hidden: true, style: 'display:none' }) /* 버튼만 숨김 (exportHtml 기능은 유지 : 필요하면 hidden·style 제거) */, h('button', { class: 'btn', text: '도면 (.dxf)', onclick: exportDxf })));
     expCard.classList.add('front'); expCard.firstChild.classList.add('ico-out');
     return h('div', { class: 'tabpane', id: 'pane-rep' }, expCard, h('div', { class: 'rpt card', id: 'rptAll' }));
