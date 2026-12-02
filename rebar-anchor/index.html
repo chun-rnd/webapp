@@ -91,14 +91,13 @@ dd{margin:0;font-family:var(--f-mono);font-size:12.5px;font-variant-numeric:tabu
 @media (max-width:820px){
   .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(380px,62vh) auto auto;height:auto;min-height:100%}
   aside{overflow:visible}
-  /* 모바일: 확대 보기 → 단면 보기 → 부재 표시 → 주요 치수 */
-  aside>section:nth-of-type(1){order:4}
-  aside>section:nth-of-type(2){order:1}
-  aside>section:nth-of-type(3){order:2}
-  aside>section:nth-of-type(4){order:3}
-  aside>section:nth-of-type(5){order:5}
-  aside>section:nth-of-type(5){border-bottom:0}
-  aside>section:nth-of-type(1){border-bottom:1px solid var(--line)}
+  /* 모바일: 확대 보기 → 높이 조절 → 처짐 형상 → 단면 보기 → 부재 표시 → 주요 치수 */
+  aside>section:nth-of-type(1){order:5;border-bottom:1px solid var(--line)}
+  aside>section:nth-of-type(2){order:3}
+  aside>section:nth-of-type(3){order:1}
+  aside>section:nth-of-type(4){order:2}
+  aside>section:nth-of-type(5){order:4}
+  aside>section:nth-of-type(6){order:6;border-bottom:0}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -142,6 +141,23 @@ dd{margin:0;font-family:var(--f-mono);font-size:12.5px;font-variant-numeric:tabu
         <button class="tool" id="case3" aria-pressed="false" title="1·2번째, 5·6번째 배력철근 사이, 양쪽 후크 가이드철근">Case-3</button>
         <button class="tool" id="case4" aria-pressed="false" title="바깥 후크는 배력철근, 안쪽 후크는 가이드철근">Case-4</button>
       </div>
+    </section>
+    <section>
+      <h2>처짐 형상 (자중)</h2>
+      <label class="layer"><input type="checkbox" id="l-defl" checked><span class="sw" style="background:#c0392b"></span><span class="nm">처짐 형상 표시</span><span class="cnt" id="defl-state"></span></label>
+      <div class="row">
+        <span class="dn">변위 배율</span>
+        <input type="range" id="dscale" min="1" max="1000" step="1" value="300" aria-label="처짐 표시 배율">
+        <output id="dscv" for="dscale">×300</output>
+      </div>
+      <dl>
+        <dt>지지 조건</dt><dd id="d-sup">–</dd>
+        <dt>최대 처짐 (실제)</dt><dd id="d-max">–</dd>
+        <dt>화면 표시 처짐</dt><dd id="d-show">–</dd>
+        <dt>철근 자중 합계</dt><dd id="d-load">–</dd>
+        <dt>앵커 지지 반력 (개당 최대)</dt><dd id="d-re">–</dd>
+      </dl>
+      <p class="note">철근 자중만 작용합니다. 주철근 호 양단은 반경 방향 변위 고정, 배력·가이드철근 양단은 절단면 대칭조건(회전 0)이며, 교차점은 결속된 격자 보 모델입니다. 붉을수록 처짐이 큽니다. 앵커 또는 가이드철근 표시를 끄면 앵커 없는 조건이 됩니다.</p>
     </section>
     <section>
       <h2>확대 보기</h2>
@@ -245,6 +261,8 @@ function solidify(m){m.side=THREE.DoubleSide;m.onBeforeCompile=sh=>{sh.fragmentS
   '#include <dithering_fragment>\n if(!gl_FrontFacing){ gl_FragColor=vec4(diffuseColor.rgb*0.78,1.0); }');};m.customProgramCacheKey=()=>'solid';return m;}
 function mat(tok,metal=.35,rough=.5){return solidify(new THREE.MeshStandardMaterial({color:new THREE.Color(css(tok)),metalness:metal,roughness:rough,clippingPlanes:[cut],clipShadows:true}));}
 const M={d32:mat('--c-d32'),d16:mat('--c-d16'),d13:mat('--c-d13'),d22:mat('--c-d22',.45,.45),hook:mat('--c-hook',.5,.4),bolt:mat('--c-bolt',.45,.45),nut:mat('--c-nut',.5,.4)};
+[M.d32,M.d16,M.d13,M.d22].forEach(m=>{m.vertexColors=true;});
+const DF={ready:false,t:0,t0:0,anim:false,f:0,scale:300,items:[],res:null};   // 처짐 해석 상태
 
 class PolyCurve extends THREE.Curve{
   constructor(pts){super();this.p=pts;this.L=[0];for(let i=1;i<pts.length;i++)this.L.push(this.L[i-1]+pts[i].distanceTo(pts[i-1]));}
@@ -255,18 +273,20 @@ class PolyCurve extends THREE.Curve{
 const onArc=(r,phi,z=0)=>new THREE.Vector3(r*Math.sin(phi),CY+r*Math.cos(phi),z);
 const groups={};
 function grp(k){const g=new THREE.Group();g.name=k;scene.add(g);groups[k]=g;return g;}
-function tag(mesh,name,spec){mesh.userData={name,spec};return mesh;}
+function tag(mesh,name,spec){mesh.userData=Object.assign({},mesh.userData,{name,spec});return mesh;}
+/* 처짐 색 표시용 정점 색(기본 흰색) */
+function wcol(m){const g=m.geometry,n=g.attributes.position.count;g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(n*3).fill(1),3));return m;}
 /* 끝단 막음(원형 솔리드): 위치 p, 바깥 방향 d, 반경 r */
 const Z0=new THREE.Vector3(0,0,1);
 function cap(g,p,d,r,mt,name,spec){const c=new THREE.Mesh(new THREE.CircleGeometry(r,28),mt);
-  c.quaternion.setFromUnitVectors(Z0,d.clone().normalize());c.position.copy(p);g.add(tag(c,name,spec));}
+  wcol(c);c.quaternion.setFromUnitVectors(Z0,d.clone().normalize());c.position.copy(p);g.add(tag(c,name,spec));}
 
 /* D32 곡선철근 */
 const g32=grp('d32');
 function buildMain(){ clearG(g32);
 ZS.forEach((z,i)=>[R1,R2].forEach((r,j)=>{
   const pts=[];for(let k=0;k<=96;k++){const f=-A+2*A*k/96;pts.push(onArc(r,f,z));}
-  const m=new THREE.Mesh(new THREE.TubeGeometry(new PolyCurve(pts),120,RD32,14,false),M.d32);
+  const m=new THREE.Mesh(new THREE.TubeGeometry(new PolyCurve(pts),120,RD32,14,false),M.d32);m.userData.beam={t:'main',l:j,i};wcol(m);
   const nm=`주철근 (${j?'하단':'상단'} ${i+1}열)`, sp=`D${RD32*2}, R${Math.round(r)} 중심선, z=${z}`;
   g32.add(tag(m,nm,sp));
   cap(g32,onArc(r,A,z),new THREE.Vector3(Math.cos(A),-Math.sin(A),0),RD32,M.d32,nm,sp);
@@ -277,8 +297,8 @@ buildMain();
 /* Φ16 종방향 철근 */
 const g16=grp('d16'), L16=LBAR;   // 가이드철근 길이에 맞춤
 function buildDist(){ clearG(g16);
-SS.forEach(s=>[[R1-RD32-RD16,'상단'],[R2+RD32+RD16,'하단']].forEach(([r,lv])=>{
-  const m=new THREE.Mesh(new THREE.CylinderGeometry(RD16,RD16,L16,18),M.d16);
+SS.forEach((s,sj)=>[[R1-RD32-RD16,'상단'],[R2+RD32+RD16,'하단']].forEach(([r,lv])=>{
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(RD16,RD16,L16,18,96),M.d16);m.userData.beam={t:'dist',l:lv==='하단'?1:0,j:sj};wcol(m);
   m.rotation.x=Math.PI/2; m.position.copy(onArc(r,s/(R1-H)));   // 각도 유지: 높이 조절 시 간격이 반경에 비례
   g16.add(tag(m,`배력철근(종방향 철근) (${lv})`,'D'+RD16*2));
 })); }
@@ -303,7 +323,7 @@ STIR.forEach(([s,zc])=>{
   const front=zc+a>ZFRONT, back=zc-a<ZCUT, part=front||back;
   let pts=RR.map(([p,q])=>base.clone().addScaledVector(u,q).add(new THREE.Vector3(0,0,front?zc-p:zc+p)));
   if(back) pts=pts.filter(v=>v.z>=ZCUT); if(front) pts=pts.filter(v=>v.z<=ZFRONT);
-  const m=new THREE.Mesh(new THREE.TubeGeometry(new PolyCurve(pts),part?140:220,RD13,10,!part),M.d13);
+  const m=new THREE.Mesh(new THREE.TubeGeometry(new PolyCurve(pts),part?140:220,RD13,10,!part),M.d13);m.userData.stir={s,zc};wcol(m);
   if(part){const n=pts.length;cap(g13,pts[0],pts[0].clone().sub(pts[1]),RD13,M.d13,'전단철근(폐합스트럽)','D13 (일부 표현)');
     cap(g13,pts[n-1],pts[n-1].clone().sub(pts[n-2]),RD13,M.d13,'전단철근(폐합스트럽)','D13 (일부 표현)');}
   g13.add(tag(m,'전단철근(폐합스트럽)',part?`D13, 내경 325×${HS}, ${front?'맨 앞':'맨 뒤'} 주철근 배근부 (일부 표현)`:`D13, 내경 325×${HS}, 주철근 3열 감쌈 (z ${zc-150}~${zc+150})`));
@@ -313,7 +333,7 @@ buildStir();
 /* Φ22 가이드철근 */
 const g22=grp('d22');
 [-1,1].forEach(sg=>{
-  const m=new THREE.Mesh(new THREE.CylinderGeometry(RD22,RD22,LBAR,20),M.d22);
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(RD22,RD22,LBAR,20,96),M.d22);wcol(m);
   m.rotation.x=Math.PI/2; m.position.copy(onArc(RG,sg*XG/RG));
   g22.add(tag(m,'가이드철근','D22'));
 });
@@ -350,7 +370,7 @@ stpMesh('nutT',M.nut,'너트','M12'); stpMesh('nutB',M.nut,'너트','M12');
 /* 앵커 부재 국부 위치: 아이볼트·너트는 yC(H 반영), 전산볼트는 H와 무관하게 고정 */
 function setAnc(){AP.forEach(o=>o.children.forEach(c=>{c.position.y=yC+(c.userData.dy||0)-(c.userData.bolt?H:0);}));}
 const AP=[A1]; for(let i=0;i<3;i++){const c=A1.clone();gA.add(c);AP.push(c);}
-const GP=g22.children.slice(0,2); while(GP.length<4){const c=GP[0].clone();g22.add(c);GP.push(c);}
+const GP=g22.children.slice(0,2); while(GP.length<4){const c=GP[0].clone();c.geometry=GP[0].geometry.clone();g22.add(c);GP.push(c);}
 const CASES={1:[{s:0,g:[-1,1]}],
   2:[{s:75-XG,g:[-1]}],
   3:[{s:-300,g:[-1,1]},{s:300,g:[-1,1]}],
@@ -371,6 +391,7 @@ function applyAnchors(){
   document.getElementById('g22-cnt').textContent=g+'본';
   ['anc1','anc2'].forEach((id,i)=>document.getElementById(id).setAttribute('aria-pressed',NA===i+1));
   [1,2,3,4].forEach(i=>document.getElementById('case'+i).setAttribute('aria-pressed',CS===i));
+  refreshDefl();
 }
 function setAnchors(n){NA=n;applyAnchors();}
 function setCase(c){CS=c;applyAnchors();}
@@ -422,9 +443,9 @@ dimEl.onchange=refreshDims; showDims(false);
 /* 직경 선택 */
 const selM=document.getElementById('dia-main'), selD=document.getElementById('dia-dist'), selG=document.getElementById('dia-guide');
 function applyDia(){
+  clearDefl();
   RD32=+selM.value/2; RD16=+selD.value/2; RD22=+selG.value/2; fixHtMax(); setDia();
-  const og=new Set(GP.map(m=>m.geometry)), ng=new THREE.CylinderGeometry(RD22,RD22,LBAR,20);
-  GP.forEach(m=>{m.geometry=ng; m.userData.spec='D'+selG.value;}); og.forEach(g=>g.dispose());
+  GP.forEach(m=>{const o=m.geometry; m.geometry=new THREE.CylinderGeometry(RD22,RD22,LBAR,20,96); wcol(m); m.userData.spec='D'+selG.value; o.dispose();});
   buildMain(); buildDist(); buildStir(); buildDims(); refreshDims();
   setAnc(); applyAnchors();
   document.getElementById('nm-main').textContent=`주철근(D${selM.value})`;
@@ -462,7 +483,7 @@ function go(k){document.querySelectorAll('.views button').forEach(bt=>bt.setAttr
 ['iso','front','side','top'].forEach(k=>document.getElementById('v-'+k).onclick=()=>go(k));
 
 /* 레이어 */
-['d32','d16','d13','d22','anc'].forEach(k=>{const el=document.getElementById('l-'+k);el.onchange=()=>{groups[k].visible=el.checked;};});
+['d32','d16','d13','d22','anc'].forEach(k=>{const el=document.getElementById('l-'+k);el.onchange=()=>{groups[k].visible=el.checked;if(k==='d22'||k==='anc')refreshDefl();};});
 
 /* 단면 */
 const cutEl=document.getElementById('cut'), cutV=document.getElementById('cutv');
@@ -473,7 +494,8 @@ const spin=document.getElementById('spin');
 spin.onclick=()=>{controls.autoRotate=!controls.autoRotate;controls.autoRotateSpeed=1.2;spin.setAttribute('aria-pressed',controls.autoRotate);};
 document.getElementById('reset').onclick=()=>{
   ['d32','d16','d13','d22','anc'].forEach(k=>{document.getElementById('l-'+k).checked=true;groups[k].visible=true;});
-  htEl.value=0;H=0;htV.textContent='0 mm';clearTimeout(htT);setLower(true);selM.value='32';selD.value='22';selG.value='22';applyDia();setAnchors(1);setCase(1);dimEl.checked=false;refreshDims();cutEl.value=750;cutEl.oninput();zoomEl.value=100;MAG=1;zoomV.textContent='100%';controls.autoRotate=false;spin.setAttribute('aria-pressed','false');go('iso');
+  htEl.value=0;H=0;htV.textContent='0 mm';clearTimeout(htT);adj=false;setLower(true);selM.value='32';selD.value='22';selG.value='22';applyDia();setAnchors(1);setCase(1);dimEl.checked=false;refreshDims();cutEl.value=750;cutEl.oninput();zoomEl.value=100;MAG=1;zoomV.textContent='100%';controls.autoRotate=false;spin.setAttribute('aria-pressed','false');go('iso');
+  resetDefl();
   pick.textContent='부재를 누르면 이름과 규격이 표시됩니다';};
 
 /* 부재 선택 */
@@ -507,12 +529,12 @@ let htT=0, adj=false;
 const lowerMeshes=()=>[...g32.children.filter(m=>m.userData.name.includes('하단')),...g16.children.filter(m=>m.userData.name.includes('하단')),...g13.children];
 function setLower(v){lowerMeshes().forEach(m=>m.visible=v);}
 function applyH(){
-  H=+htEl.value; showHt();
+  adj=true; clearDefl(); H=+htEl.value; showHt();
   if(hl){hl.material=hlMat;hl=null;pick.textContent='부재를 누르면 이름과 규격이 표시됩니다';}
   setDia(); buildMain(); buildDist(); buildStir(); buildDims(); refreshDims(); setAnc(); applyAnchors();
   adj=true; setLower(false); clearTimeout(htT);
 }
-function endH(){clearTimeout(htT); htT=setTimeout(()=>{adj=false;setLower(true);},500);}
+function endH(){clearTimeout(htT); htT=setTimeout(()=>{adj=false;setLower(true);refreshDefl();},500);}
 /* 상한 : 상면 주철근 상면이 전산볼트 윗끝을 넘지 않도록 (법선 방향 기준)
    주철근 상면(CY+TOP+H) ≤ 볼트 윗끝(yC(H=0)+165) */
 const BOLT_TOP=165.0;
@@ -524,10 +546,183 @@ document.getElementById('ht-up').onclick=()=>{htEl.value=Math.min(+htEl.max,+htE
 document.getElementById('ht-dn').onclick=()=>{htEl.value=Math.max(+htEl.min,+htEl.value-10);applyH();endH();};
 fixHtMax();
 
+
+/* ================= 처짐 해석 (격자 보 유한요소) ================= */
+/* ===== 철근망 처짐 해석 솔버 (격자 보 모델, 유한요소법) =====
+   단위 N·mm. w = 철근망 반경 방향(안쪽, 중력 방향) 처짐 [+]
+   · 각 철근 = 오일러-베르누이 보 요소(절점당 w, θ). 교차점은 결속(같은 층에서 w 공유, 회전은 독립)
+   · 상·하면 층은 전단철근(수직 링크)으로만 연결
+   · 주철근 호 양단 w=0 (회전·접선 방향 자유) / 배력·가이드철근 길이 방향 양단 = 절단면 대칭조건(θ=0, w 자유)
+   · 앵커 후크 위치 w=0 (지지 활성일 때)
+   · 하중 = 철근 자중 × cos(φ) (반경 방향 성분) */
+const E_STEEL=2.0e5, RHOG=7.85e-6*9.80665;      // N/mm², N/mm³
+function beamKe(EI,L){const k=EI/(L*L*L),a=12*k,b=6*L*k,c=4*L*L*k,d=2*L*L*k;
+  return [a,b,-a,b, b,c,-b,d, -a,-b,a,-b, b,d,-b,c];}
+function hermiteW(b,c){
+  const x=b.coord,n=x.length; if(c<=x[0])return b.W[0]; if(c>=x[n-1])return b.W[n-1];
+  let lo=0,hi=n-1; while(hi-lo>1){const m=(lo+hi)>>1; if(x[m]<=c)lo=m; else hi=m;}
+  const L=(x[hi]-x[lo])*b.len, s=(c-x[lo])/(x[hi]-x[lo]), s2=s*s, s3=s2*s;
+  return (1-3*s2+2*s3)*b.W[lo]+(s-2*s2+s3)*L*b.T[lo]+(3*s2-2*s3)*b.W[hi]+(-s2+s3)*L*b.T[hi];}
+function solveCage(P){
+  const {A,R1,R2,RD32,RD16,RD22,RD13,ZS,LBAR}=P;
+  const uniq=(arr,tol)=>{const s=[...arr].sort((a,b)=>a-b),o=[];s.forEach(v=>{if(!o.length||v-o[o.length-1]>tol)o.push(v);});return o;};
+  const idxOf=(arr,v,tol)=>{let bi=0,bd=1e18;arr.forEach((x,i)=>{const d=Math.abs(x-v);if(d<bd){bd=d;bi=i;}});if(bd>tol)throw new Error('node not found '+v);return bi;};
+  const guidePhi=P.guideOn?P.guidePhi:[];
+  const phis=uniq([-A,A,...P.distPhi,...guidePhi],1e-7);
+  const zl=uniq([...ZS,-LBAR/2,LBAR/2,...P.anchorZ],1e-6);
+  let ndof=0; const pmap=new Map();
+  const wdof=(l,a,b)=>{const k=l*1e6+a*1e3+b;let v=pmap.get(k);if(v===undefined){v=ndof++;pmap.set(k,v);}return v;};
+  const beams=[];
+  const mk=(kind,layer,j,coord,len,rd,cosF,pts,phi)=>{const b={kind,layer,j,phi,coord,len,EI:E_STEEL*Math.PI*Math.pow(rd,4)/4,A:Math.PI*rd*rd,cosF,w:[],t:[]};
+    pts.forEach(p=>{b.w.push(wdof(layer,p[0],p[1]));b.t.push(ndof++);});beams.push(b);return b;};
+  [0,1].forEach(l=>ZS.forEach((z,row)=>{const iz=idxOf(zl,z,1e-6);
+    mk('main',l,row,phis,l?R2:R1,RD32,phis.map(p=>Math.cos(p)),phis.map((p,ip)=>[ip,iz]));}));
+  [0,1].forEach(l=>P.distPhi.forEach((p,j)=>{const ip=idxOf(phis,p,1e-7);
+    mk('dist',l,j,zl,1,RD16,zl.map(()=>Math.cos(p)),zl.map((z,iz)=>[ip,iz]),p);}));
+  guidePhi.forEach((p,g)=>{const ip=idxOf(phis,p,1e-7);
+    mk('guide',0,g,zl,1,RD22,zl.map(()=>Math.cos(p)),zl.map((z,iz)=>[ip,iz]),p);});
+  const N=ndof, K=new Float64Array(N*N), f=new Float64Array(N);
+  beams.forEach(b=>{const n=b.coord.length;
+    for(let e=0;e<n-1;e++){
+      const L=(b.coord[e+1]-b.coord[e])*b.len, Ke=beamKe(b.EI,L), d=[b.w[e],b.t[e],b.w[e+1],b.t[e+1]];
+      for(let i=0;i<4;i++)for(let j=0;j<4;j++)K[d[i]*N+d[j]]+=Ke[i*4+j];
+      const q=RHOG*b.A*(b.cosF[e]+b.cosF[e+1])/2;
+      f[d[0]]+=q*L/2; f[d[1]]+=q*L*L/12; f[d[2]]+=q*L/2; f[d[3]]-=q*L*L/12; }});
+  // 전단철근 : 상·하면 층 사이 수직 링크(양쪽 다리 축강성) + 자중 집중
+  const Lh=R1-R2;
+  P.stirrups.forEach(st=>{const ip=idxOf(phis,st.phi,1e-7), kt=2*E_STEEL*Math.PI*RD13*RD13/Lh/st.rows.length;
+    st.rows.forEach(r=>{const iz=idxOf(zl,ZS[r],1e-6), a=wdof(0,ip,iz), c=wdof(1,ip,iz);
+      K[a*N+a]+=kt;K[c*N+c]+=kt;K[a*N+c]-=kt;K[c*N+a]-=kt;
+      const Wt=RHOG*Math.PI*RD13*RD13*st.len*Math.cos(st.phi)/st.rows.length; f[a]+=Wt/2; f[c]+=Wt/2;});});
+  // 구속
+  const tag=new Map();
+  beams.forEach(b=>{[0,b.coord.length-1].forEach(i=>{
+    if(b.kind==='main')tag.set(b.w[i],'edge');      // 주철근 호 양단 : 반경 방향 변위 고정
+    else tag.set(b.t[i],'sym');}); });               // 배력·가이드철근 길이 방향 양단 : 절단면 대칭조건(회전 0, 변위 자유)
+  const sup=[];
+  P.supports.forEach(s=>{const ip=idxOf(phis,s.phi,1e-7), iz=idxOf(zl,s.z,1e-6), d=wdof(0,ip,iz);
+    if(!tag.has(d))tag.set(d,'anchor'); sup.push({d,phi:s.phi,z:s.z,aid:s.aid});});
+  const free=[];for(let i=0;i<N;i++)if(!tag.has(i))free.push(i);
+  const nf=free.length, Kf=new Float64Array(nf*nf), x=new Float64Array(nf);
+  for(let i=0;i<nf;i++){x[i]=f[free[i]];for(let j=0;j<nf;j++)Kf[i*nf+j]=K[free[i]*N+free[j]];}
+  for(let j=0;j<nf;j++){let s=Kf[j*nf+j];for(let k=0;k<j;k++)s-=Kf[j*nf+k]*Kf[j*nf+k];
+    if(!(s>0))throw new Error('singular');const d=Math.sqrt(s);Kf[j*nf+j]=d;
+    for(let i=j+1;i<nf;i++){let t=Kf[i*nf+j];const ri=i*nf,rj=j*nf;for(let k=0;k<j;k++)t-=Kf[ri+k]*Kf[rj+k];Kf[ri+j]=t/d;}}
+  for(let i=0;i<nf;i++){let t=x[i];for(let k=0;k<i;k++)t-=Kf[i*nf+k]*x[k];x[i]=t/Kf[i*nf+i];}
+  for(let i=nf-1;i>=0;i--){let t=x[i];for(let k=i+1;k<nf;k++)t-=Kf[k*nf+i]*x[k];x[i]=t/Kf[i*nf+i];}
+  const u=new Float64Array(N);free.forEach((d,i)=>u[d]=x[i]);
+  let reAnchor=0,reEdge=0;const reD=new Map();
+  tag.forEach((t,d)=>{if(t==='sym')return;let r=-f[d];for(let j=0;j<N;j++)r+=K[d*N+j]*u[j];if(t==='anchor'){reAnchor-=r;reD.set(d,-r);}else reEdge-=r;});
+  const cntD=new Map();sup.forEach(q=>cntD.set(q.d,(cntD.get(q.d)||0)+1));
+  const reA=new Map();sup.forEach(q=>{if(reD.has(q.d))reA.set(q.aid,(reA.get(q.aid)||0)+reD.get(q.d)/cntD.get(q.d));});
+  let reMax=0;reA.forEach(v=>{if(v>reMax)reMax=v;});
+  const wd=new Set(pmap.values());let load=0;wd.forEach(d=>load+=f[d]);
+  let wmax=0,wmaxAt=null;
+  beams.forEach(b=>{b.W=Float64Array.from(b.w,d=>u[d]);b.T=Float64Array.from(b.t,d=>u[d]);
+    for(let e=0;e<b.coord.length;e++){const wv=b.W[e];if(wv>wmax){wmax=wv;wmaxAt={b,c:b.coord[e]};}
+      if(e<b.coord.length-1){const c=(b.coord[e]+b.coord[e+1])/2,v=hermiteW(b,c);if(v>wmax){wmax=v;wmaxAt={b,c};}}}});
+  return {phis,zl,beams,wmax,wmaxAt,load,reAnchor,reEdge,reMax,nAnchor:sup.length,N,nf};
+}
+
+const deflEl=document.getElementById('l-defl'), dscEl=document.getElementById('dscale'), dscV=document.getElementById('dscv');
+const $=id=>document.getElementById(id);
+function buildModel(){
+  const ancOn=groups.anc.visible, gOn=groups.d22.visible;
+  const distPhi=SS.map(s=>s/(R1-H));
+  const zs=NA===1?[0]:[(ZS[0]+ZS[1])/2,(ZS[6]+ZS[7])/2];
+  const dph=Math.atan2(XG,-CY+yG);
+  const sup=[],gset=[];
+  CASES[CS].forEach(({s,g},ci)=>{const pa=s/(R1-H);[-1,1].forEach(sg=>{const ph=pa+sg*dph;
+    if(g.includes(sg)){gset.push(ph);if(ancOn&&gOn)zs.forEach((z,zi)=>sup.push({phi:ph,z,aid:ci*zs.length+zi}));}
+    else{let bj=0;distPhi.forEach((p,j)=>{if(Math.abs(p-ph)<Math.abs(distPhi[bj]-ph))bj=j;});if(ancOn)zs.forEach((z,zi)=>sup.push({phi:distPhi[bj],z,aid:ci*zs.length+zi}));}});});
+  const guidePhi=[];gset.forEach(p=>{if(!guidePhi.some(q=>Math.abs(q-p)<1e-7))guidePhi.push(p);});
+  const stirrups=STIR.map(([s,zc])=>{const part=zc+a>ZFRONT||zc-a<ZCUT;
+    return {phi:s/(R1-H),rows:ZS.map((z,i)=>Math.abs(z-zc)<=151?i:-1).filter(i=>i>=0),len:4*(a+b)*(part?.5:1)};}).filter(st=>st.rows.length);
+  return {A,R1,R2,RD32,RD16,RD22,RD13,ZS,LBAR,distPhi,guidePhi,guideOn:gOn,anchorZ:zs,supports:sup,stirrups,nAnc:CASES[CS].length*zs.length};
+}
+function applyPos(kk){DF.items.forEach(it=>{const a=it.geo.attributes.position,arr=a.array,b0=it.base0,d0=it.disp0;
+  for(let i=0;i<arr.length;i++)arr[i]=b0[i]+d0[i]*kk;a.needsUpdate=true;});}
+function clearDefl(){clearTimeout(DF.t);DF.anim=false;DF.f=0;
+  DF.items.forEach(it=>{const a=it.geo.attributes.position;a.array.set(it.base0);a.needsUpdate=true;
+    const c=it.geo.attributes.color;if(c){c.array.fill(1);c.needsUpdate=true;}});
+  DF.items=[];DF.res=null;updateDeflUI();}
+function refreshDefl(){clearTimeout(DF.t);DF.t=setTimeout(doRefresh,0);}
+function doRefresh(){
+  if(!DF.ready)return;
+  clearDefl();
+  if(adj||!deflEl.checked)return;
+  const P=buildModel();let res;
+  try{res=solveCage(P);}catch(e){console.error(e);return;}
+  res.P=P;DF.res=res;bindDefl(res);
+  DF.t0=performance.now();DF.f=0;DF.anim=!reduce;if(reduce){DF.f=1;applyPos(DF.scale);}
+  updateDeflUI();
+}
+const HOOKW=14;   /* 아이볼트 후크 고리 폭(z 방향 ±14 mm) : 이 구간에서는 철근이 후크 아래로 내려가지 않음 */
+function bindDefl(res){
+  DF.items=[];
+  const mainB={},distB={};
+  res.beams.forEach(b=>{if(b.kind==='main')mainB[b.layer+':'+b.j]=b;else if(b.kind==='dist')distB[b.layer+':'+b.j]=b;});
+  const guideBs=res.beams.filter(b=>b.kind==='guide');
+  const meshes=[...g32.children,...g16.children,...g13.children,...(guideBs.length?GP.filter(m=>m.visible):[])];
+  const v=new THREE.Vector3(),d=new THREE.Vector3(),wmax=Math.max(res.wmax,1e-12),rUp=R1,rLo=R2;
+  meshes.forEach(m=>{
+    const u=m.userData, isG=GP.includes(m);
+    if(!(u.beam||u.stir||isG))return;
+    m.updateWorldMatrix(true,false);
+    const M4=m.matrixWorld, inv=new THREE.Matrix3().setFromMatrix4(M4).invert();
+    const geo=m.geometry, pos=geo.attributes.position;
+    if(!geo.userData.base0)geo.userData.base0=Float32Array.from(pos.array);
+    const base0=geo.userData.base0, n=pos.count, disp0=new Float32Array(n*3), col=geo.attributes.color;
+    let bm=null,bu=null,bl=null;
+    if(u.beam&&u.beam.t==='main')bm=mainB[u.beam.l+':'+u.beam.i];
+    else if(u.beam&&u.beam.t==='dist')bm=distB[u.beam.l+':'+u.beam.j];
+    else if(isG){m.getWorldPosition(v);const ph0=Math.atan2(v.x,v.y-CY);bm=guideBs.reduce((q,b)=>(!q||Math.abs(b.phi-ph0)<Math.abs(q.phi-ph0))?b:q,null);}
+    else if(u.stir){const sj=SS.indexOf(u.stir.s);bu=distB['0:'+sj];bl=distB['1:'+sj];}
+    let cz=null;   // 후크가 받치는 위치(z) — 가이드철근, 상면 배력철근
+    if(bm&&(bm.kind==='guide'||(bm.kind==='dist'&&bm.layer===0)))cz=res.P.supports.filter(q=>Math.abs(q.phi-bm.phi)<1e-7).map(q=>q.z);
+    for(let i=0;i<n;i++){
+      v.fromArray(base0,i*3).applyMatrix4(M4);
+      const rr=Math.hypot(v.x,v.y-CY)||1;let w=0;
+      if(u.beam&&u.beam.t==='main')w=hermiteW(bm,Math.atan2(v.x,v.y-CY));
+      else if(bm){w=hermiteW(bm,v.z);if(cz&&cz.length&&cz.some(z0=>Math.abs(v.z-z0)<=HOOKW))w=Math.min(w,0);}
+      else if(bu&&bl){const t=Math.min(1,Math.max(0,(rr-rLo)/(rUp-rLo)));const wl=hermiteW(bl,v.z);w=wl+(hermiteW(bu,v.z)-wl)*t;}
+      d.set(-v.x/rr*w,-(v.y-CY)/rr*w,0).applyMatrix3(inv);
+      disp0[i*3]=d.x;disp0[i*3+1]=d.y;disp0[i*3+2]=d.z;
+      if(col){const q=Math.pow(Math.min(1,Math.max(0,w/wmax)),.8);col.array[i*3]=1;col.array[i*3+1]=1-.75*q;col.array[i*3+2]=1-.85*q;}
+    }
+    if(col)col.needsUpdate=true;
+    m.frustumCulled=false;
+    DF.items.push({geo,base0,disp0});
+  });
+}
+function tickDefl(now){
+  const t=(now-DF.t0)/1000;let f;
+  if(t>=1.8){f=1;DF.anim=false;}
+  else{const zt=.42,wn=16,wd=wn*Math.sqrt(1-zt*zt);f=1-Math.exp(-zt*wn*t)*(Math.cos(wd*t)+zt*wn/wd*Math.sin(wd*t));}
+  DF.f=f;applyPos(DF.scale*f);
+}
+function updateDeflUI(){
+  const r=DF.res,st=$('defl-state');
+  st.textContent=!deflEl.checked?'끔':(adj?'조절 중 숨김':'');
+  if(!r){['d-sup','d-max','d-show','d-load','d-re'].forEach(id=>$(id).textContent='–');return;}
+  const P=r.P, ns=P.supports.length;
+  $('d-sup').textContent=ns?`앵커 ${P.nAnc}조 (지지 ${ns}점)`:'앵커 없음 (끝단만)';
+  $('d-max').textContent=r.wmax.toFixed(3)+' mm';
+  $('d-show').textContent=(r.wmax*DF.scale).toFixed(1)+' mm';
+  $('d-load').textContent=(r.load/1000).toFixed(2)+' kN';
+  $('d-re').textContent=ns?`${(r.reMax/1000).toFixed(2)} kN`:'0 kN';
+}
+dscEl.oninput=()=>{DF.scale=+dscEl.value;dscV.textContent='×'+dscEl.value;if(DF.items.length&&!DF.anim)applyPos(DF.scale*DF.f);updateDeflUI();};
+deflEl.onchange=()=>{if(deflEl.checked)refreshDefl();else clearDefl();updateDeflUI();};
+function resetDefl(){deflEl.checked=true;dscEl.value=300;DF.scale=300;dscV.textContent='×300';}
+window.__DF=DF;
+
 function loop(now){
+  if(DF.anim)tickDefl(now);
   if(anim){const k=Math.min((now-anim.t)/550,1),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
     camera.position.lerpVectors(anim.from,anim.to,e);controls.target.lerpVectors(anim.tf,target,e);if(k>=1)anim=null;}
   controls.update();renderer.render(scene,camera);lab.render(scene,camera);requestAnimationFrame(loop);}
+DF.ready=true;refreshDefl();
 requestAnimationFrame(loop);
 </script>
 
