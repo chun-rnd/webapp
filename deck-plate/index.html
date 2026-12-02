@@ -4432,7 +4432,7 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
     k.appendChild(kpi('최대처짐 안전율', f(c2.all.deflSF, 3), c2.defl.ok ? 'ok' : 'ng', 'δmax ' + f(c2.defl.dmax, 3) + ' / δa ' + f(c2.defl.da, 3) + ' mm'));
     k.appendChild(kpi('2D 종합', c2.all.ok ? 'O.K' : 'N.G', c2.all.ok ? 'ok' : 'ng', '지배 모멘트 : ' + c2.ld.MlName));
     if (S.tab !== '2d') return;
-    $('#rpt2d').innerHTML = RP.toHTML(sliceBlocks(RP.buildReport(reportState(true)), '2. 2D', '3. 3D'));
+    { const bl = sliceBlocks(RP.buildReport(reportState(true)), '2. 2D', '3. 3D'); while (bl.length && (bl[bl.length - 1].t === 'pb' || bl[bl.length - 1].t === 'sp')) bl.pop(); $('#rpt2d').innerHTML = RP.toHTML(bl); }      // 화면 하단의 쪽 나눔 점선 제거
     attachSecImage();
   }
   function attachSecImage() { /* 단면 그림은 보고서 이미지(sec)로만 사용 */ }
@@ -5344,7 +5344,7 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
     const bar = document.createElement('div'); bar.id = 'spanSw'; bar.setAttribute('role', 'navigation'); bar.setAttribute('aria-label', '복공판 지간장 선택');
     const IS3M = false ;          // 3m 전용 빌드 여부
     const F2 = '복공판 구조계산서_HTML 계산기(DEKSA 연동).html', F3 = '복공판 구조계산서_HTML 계산기(DEKSA 연동_2.99m 전용).html';
-    const mk = (txt, cur, file, tip) => { const e = document.createElement(cur ? 'b' : 'a'); e.textContent = txt; if (cur) { e.title = tip; e.setAttribute('aria-current', 'page'); } else { e.href = '#'; e.title = tip + ' — 이 파일 안에서 전환합니다 (입력값은 모드별로 따로 저장)'; e.addEventListener('click', ev => { ev.preventDefault(); try { localStorage.setItem('tb-uni-mode', txt); history.replaceState(null, '', location.pathname + location.search); } catch (x) { } location.reload(); }); } return e; };
+    const mk = (txt, cur, file, tip) => { const e = document.createElement(cur ? 'b' : 'a'); e.textContent = txt; if (cur) { e.title = tip; e.setAttribute('aria-current', 'page'); } else { e.href = '#'; e.title = tip; e.addEventListener('click', ev => { ev.preventDefault(); try { localStorage.setItem('tb-uni-mode', txt); history.replaceState(null, '', location.pathname + location.search); } catch (x) { } location.reload(); }); } return e; };
     bar.append(mk('2m', !IS3M, F2, IS3M ? '2m 복공판 계산서 (지간장 1.99 m)' : '현재 계산서 : 2m 복공판 (지간장 1.99 m)'),
                mk('3m', IS3M, F3, IS3M ? '현재 계산서 : 3m 복공판 (지간장 2.99 m)' : '3m 복공판 계산서 (지간장 2.99 m)'));
     const hd = document.getElementById('top'); if (hd) hd.appendChild(bar);
@@ -8356,7 +8356,7 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
     k.appendChild(kpi('최대처짐 안전율', f(c2.all.deflSF, 3), c2.defl.ok ? 'ok' : 'ng', 'δmax ' + f(c2.defl.dmax, 3) + ' / δa ' + f(c2.defl.da, 3) + ' mm'));
     k.appendChild(kpi('2D 종합', c2.all.ok ? 'O.K' : 'N.G', c2.all.ok ? 'ok' : 'ng', '지배 모멘트 : ' + c2.ld.MlName));
     if (S.tab !== '2d') return;
-    $('#rpt2d').innerHTML = RP.toHTML(sliceBlocks(RP.buildReport(reportState(true)), '2. 2D', '3. 3D'));
+    { const bl = sliceBlocks(RP.buildReport(reportState(true)), '2. 2D', '3. 3D'); while (bl.length && (bl[bl.length - 1].t === 'pb' || bl[bl.length - 1].t === 'sp')) bl.pop(); $('#rpt2d').innerHTML = RP.toHTML(bl); }      // 화면 하단의 쪽 나눔 점선 제거
     attachSecImage();
   }
   function attachSecImage() { /* 단면 그림은 보고서 이미지(sec)로만 사용 */ }
@@ -9276,7 +9276,7 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
     const bar = document.createElement('div'); bar.id = 'spanSw'; bar.setAttribute('role', 'navigation'); bar.setAttribute('aria-label', '복공판 지간장 선택');
     const IS3M = true;          // 3m 전용 빌드 여부
     const F2 = '복공판 구조계산서_HTML 계산기(DEKSA 연동).html', F3 = '복공판 구조계산서_HTML 계산기(DEKSA 연동_2.99m 전용).html';
-    const mk = (txt, cur, file, tip) => { const e = document.createElement(cur ? 'b' : 'a'); e.textContent = txt; if (cur) { e.title = tip; e.setAttribute('aria-current', 'page'); } else { e.href = '#'; e.title = tip + ' — 이 파일 안에서 전환합니다 (입력값은 모드별로 따로 저장)'; e.addEventListener('click', ev => { ev.preventDefault(); try { localStorage.setItem('tb-uni-mode', txt); history.replaceState(null, '', location.pathname + location.search); } catch (x) { } location.reload(); }); } return e; };
+    const mk = (txt, cur, file, tip) => { const e = document.createElement(cur ? 'b' : 'a'); e.textContent = txt; if (cur) { e.title = tip; e.setAttribute('aria-current', 'page'); } else { e.href = '#'; e.title = tip; e.addEventListener('click', ev => { ev.preventDefault(); try { localStorage.setItem('tb-uni-mode', txt); history.replaceState(null, '', location.pathname + location.search); } catch (x) { } location.reload(); }); } return e; };
     bar.append(mk('2m', !IS3M, F2, IS3M ? '2m 복공판 계산서 (지간장 1.99 m)' : '현재 계산서 : 2m 복공판 (지간장 1.99 m)'),
                mk('3m', IS3M, F3, IS3M ? '현재 계산서 : 3m 복공판 (지간장 2.99 m)' : '3m 복공판 계산서 (지간장 2.99 m)'));
     const hd = document.getElementById('top'); if (hd) hd.appendChild(bar);
