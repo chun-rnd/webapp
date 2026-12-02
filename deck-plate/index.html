@@ -1182,7 +1182,7 @@ pre.pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;pad
     /* ---- 표제 ---- */
     const hm = Math.max(0.05, Math.round((hw + td) / 50) * 0.05), f1 = v => (Number.isInteger(Math.round(v * 10) / 10 * 10) && Math.abs(v * 10 - Math.round(v * 10)) < 1e-6) ? v.toFixed(1) : v.toFixed(2);
     const Bm = Math.round(B / 50) * 0.05;
-    Wr.text('TB-TITLE', 4150, 5689.6, 100, 'TB 복공판(' + (L / 1000).toFixed(2) + 'mx' + f1(Bm) + 'mx' + f1(hm) + 'm) - 일반형', { ha: 'c' });
+    Wr.text('TB-TITLE', 4150, 5689.6, 100, 'TB 복공판(' + (L / 1000).toFixed(2) + 'mx' + f1(Bm) + 'm) - 일반형', { ha: 'c' });
     Wr.text('TB-TITLE', 4150, 5485.5, 75, 'H-' + fmtV(G.clear + 2 * tw) + 'X' + fmtV(hw) + 'X' + fmtV(tw) + 'X' + fmtV(tM) + '(' + G.grades.bh + ') + ' + fmtV(td) + '.0T(체크 PLATE)', { ha: 'c' });
 
     /* ---- 공통 : 폭 방향 눈금(웹 면) 목록 ---- */
@@ -3876,12 +3876,14 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
       if (f.crawler && !cs.some(c => c.kind === 'CR')) add('CR');
       if (f.psm) for (let k = 0; k <= nx; k++) if (!cs.some(c => c.kind === 'PSM' && (c.idx || 0) === k)) add('PSM', k);
     } catch (e) { /* 무시 */ } return inp; };
+  /* 3D 모델 내용 서명 : 모델 객체는 입력이 바뀔 때마다 새로 만들어지므로(프로젝트명만 바꿔도), 그림 캐시는 객체가 아니라 내용(절점·요소·재료·두께)이 같은지로 판단 */
+  function modelSig(M) { const t = JSON.stringify([M.nodes, M.elems, M.thick, M.sup, M.groups, M.L, M.W]); let h = 2166136261 >>> 0; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return t.length + ':' + h; }
   function recalc() {
     ensureCases(S.inp); ensureUids(S.inp);
     { const ae = document.activeElement; if (!(ae && ae.tagName === 'INPUT' && ae.type === 'text' && ae.closest && ae.closest('#caseTable'))) { autoNameCases(S.inp); } }
     syncCombos(S.inp);
     C.c2 = E.check2D(S.inp); C.c3 = E.check3D(S.inp);
-    C.model = MC.buildModel(S.inp); C.valid = MC.validate(C.model, S.inp); markThick(); prewarmImages();
+    C.model = MC.buildModel(S.inp); C.msig = modelSig(C.model); C.valid = MC.validate(C.model, S.inp); markThick(); prewarmImages();
   }
   // 두께 입력란 적색 표시 (비었거나 0 이하)
   function markThick() { const bad = new Set((C.valid.thickBad || []).map(t => t.path)); document.querySelectorAll('input[data-path]').forEach(i => { if (/^(sec\.(td|tw|tM|tL)|mct\.(padT|diaT))$/.test(i.getAttribute('data-path'))) i.classList.toggle('bad', bad.has(i.getAttribute('data-path'))); }); }
@@ -3974,7 +3976,7 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
   async function connectFile() {            // 저장 파일 지정 : 이후 변경 때마다 이 파일에 자동 저장
     if (IN_FRAME) { frameGuide(); return; }
     try {
-      const h1 = await window.showSaveFilePicker({ suggestedName: '복공판 구조계산서_프로젝트.json', types: [{ description: '프로젝트 파일 (JSON)', accept: { 'application/json': ['.json'] } }] });
+      const h1 = await window.showSaveFilePicker({ suggestedName: '복공판' + specTag() + ' 구조계산서_프로젝트.json', types: [{ description: '프로젝트 파일 (JSON)', accept: { 'application/json': ['.json'] } }] });
       fh = h1; await idbPut('fh', h1); SV.mode = 'file'; await doPersistNow(); toast('저장 파일 지정 : ' + h1.name + ' — 이후 변경 내용이 자동 저장됩니다');
     } catch (e) { if (e && e.name !== 'AbortError') fsFail('저장 파일 지정', e); }
   }
@@ -4657,10 +4659,11 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
     const blob = new Blob([data], { type: type || 'application/octet-stream' }), a = h('a', { href: URL.createObjectURL(blob), download: name });
     document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
+  const f1s = v => (Math.abs(v * 10 - Math.round(v * 10)) < 1e-6) ? v.toFixed(1) : v.toFixed(2), specTag = () => '(' + ((+S.inp.sec.L || 0) / 100).toFixed(2) + 'mx' + f1s(Math.round((+S.inp.sec.B || 0) / 5) * 0.05) + 'm)';      // 파일명용 규격 : 지간장 x 폭 (도면 제목과 같은 방식 : 폭은 0.05 m 단위로 반올림, 예 : (1.99mx1.0m))
   const stamp = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return d.getFullYear().toString().slice(2) + p(d.getMonth() + 1) + p(d.getDate()); };
   function downloadMct() {
     const g = MC.generateMct(S.inp);
-    download('복공판_해석모델(8.4.5)_' + stamp() + '.mct', g.text, 'text/plain');
+    download('복공판_해석모델' + specTag() + '(8.4.5)_' + stamp() + '.mct', g.text, 'text/plain');
     toast('MCT 생성 완료 : 절점 ' + g.model.nodes.length + ' · 요소 ' + g.model.elems.length);
   }
 
@@ -5140,7 +5143,7 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
     const d = (S.inp.res3d.data || {})[c.id] || {}, M = C.model; if (!M) return {};
     const al = C.c3.al, key = [userMax || 0, c.deck, c.bh, c.defl, c.deckElem, c.bhElem, al.deck.faVM, al.bhEff.faVM, Object.keys(S.inp.res3d.bhGroups).filter(k => S.inp.res3d.bhGroups[k]).join('+')].join('|');
     let ce = imgCache[c.id];
-    if (!(ce && ce.key === key && ce.m === M && ce.e === d.elem && ce.n === d.node && ce.dp === d.disp)) { if (cachedOnly) return {}; ce = imgCache[c.id] = { key, m: M, e: d.elem, n: d.node, dp: d.disp, out: {}, done: {} }; }
+    if (!(ce && ce.key === key && ce.sg === C.msig && ce.e === d.elem && ce.n === d.node && ce.dp === d.disp)) { if (cachedOnly) return {}; ce = imgCache[c.id] = { key, sg: C.msig, e: d.elem, n: d.node, dp: d.disp, out: {}, done: {} }; }
     if (cachedOnly) return ce.out;
     (only ? [only] : ['deck', 'bh', 'defl']).forEach(k => {
       if (ce.done[k]) return; ce.done[k] = true;
@@ -5168,12 +5171,12 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
     cwT = setTimeout(step, delay === undefined ? 600 : delay);
   }
   function geomImages() {   // 단면·모델·하중 그림 : 입력(res3d 제외)과 모델이 그대로면 이전 결과를 재사용 (계산서 탭 전환 지연 방지)
-    const imgs = {}, M = C.model, gk = JSON.stringify(Object.assign({}, S.inp, { res3d: null })), gc = geomImages._c;
-    if (gc && gc.M === M && gc.key === gk) return Object.assign(imgs, gc.imgs);
+    const imgs = {}, M = C.model, gk = JSON.stringify(Object.assign({}, S.inp, { res3d: null, meta: null })), gc = geomImages._c;
+    if (gc && gc.sg === C.msig && gc.key === gk) return Object.assign(imgs, gc.imgs);
     const sc = RP.drawSection(document, S.inp); imgs.sec = { url: sc.toDataURL('image/png'), w: sc.width, h: sc.height };
     const mp = RP.drawModelFigure(document, M, S.inp); imgs.model = { url: mp.toDataURL('image/png'), w: mp.width, h: mp.height };
     RP.drawLoadCases(document, M, S.inp).forEach((o, i) => { imgs['load_' + i] = { url: o.canvas.toDataURL('image/png'), w: o.canvas.width, h: o.canvas.height, cap: o.cap }; });
-    geomImages._c = { M, key: gk, imgs: Object.assign({}, imgs) };
+    geomImages._c = { sg: C.msig, key: gk, imgs: Object.assign({}, imgs) };
     return imgs;
   }
   let prewarmT = 0;   // 입력이 멈춘 뒤 유휴 시간에 그림을 미리 만들어 두어, 계산서 탭을 처음 눌러도 바로 열리게 함
@@ -5216,6 +5219,10 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
   function refreshReport(fromWarm) {     // Contour 이미지가 아직 덜 만들어졌으면 만들어진 것만 먼저 보여 주고(탭이 바로 열림), 나머지는 뒤에서 이어 만들어 채움
     if (S.tab !== 'rep') return;
     const pend = contourPending(), y = window.scrollY, box = $('#rptAll');
+    /* 입력 · 이미지 · 남은 이미지 수가 그대로면 이미 그려 둔 계산서를 다시 만들지 않음 (탭을 다시 눌러도 바로 열림) */
+    const rk = pend + '|' + JSON.stringify(S.inp) + '|' + Object.entries(S.user.imgs || {}).map(([k, v]) => k + ':' + Object.keys(v || {}).map(j => j + ((v[j] && v[j].url) ? v[j].url.length : 0)).join(',')).join(';');
+    if (box.dataset.rk === rk && box.firstChild) return;
+    box.dataset.rk = rk;
     box.innerHTML = (pend ? '<p class="note" style="margin:0 0 8px;color:#a85f00">3D 결과 Contour 이미지를 만드는 중입니다… (남은 이미지 ' + pend + '개) — 만들어지는 대로 아래 계산서에 채워집니다.</p>' : '') + RP.toHTML(RP.buildReport(reportState(false, true)), { preview: true });
     if (fromWarm) window.scrollTo(0, y);
     if (pend && !fromWarm) prewarmContours(30);
@@ -5229,14 +5236,14 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
   });
   function exportDocx() {
     const B = RP.buildReport(reportState()), u8 = RP.toDocx(B);
-    download('복공판_구조계산서_' + stamp() + '.docx', u8, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+    download('복공판_구조계산서' + specTag() + '_' + stamp() + '.docx', u8, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
     toast('계산서(.docx) 생성 완료');
   }
   function exportDxf() {
     if (!window.TBDxf) { toast('도면 모듈이 없습니다'); return; }
     try {
       const r = window.TBDxf.generate(S.inp);
-      download('복공판_도면_' + stamp() + '.dxf', r.text, 'application/dxf');
+      download('복공판_도면' + specTag() + '_' + stamp() + '.dxf', r.text, 'application/dxf');
       toast('도면(.dxf) 생성 완료 : 개체 ' + r.count + '개 · 집계 ' + r.bom.total.toFixed(2) + ' kg');
     } catch (e) { toast('도면 생성 실패 : ' + e.message, 5000); }
   }
@@ -5266,7 +5273,7 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
     if (S.tab === 'res') { refreshResults(); }
     if (S.tab === 'rep') refreshReport();
   }
-  function saveProject() { download('복공판_프로젝트_' + stamp() + '.json', snapshot(0), 'application/json'); toast('프로젝트 파일을 내려받았습니다'); }
+  function saveProject() { download('복공판' + specTag() + '_프로젝트_' + stamp() + '.json', snapshot(0), 'application/json'); toast('프로젝트 파일을 내려받았습니다'); }
   function loadProject(file) {
     const fr = new FileReader(); fr.onload = () => { try { applyProjectText(fr.result); persist(); toast('프로젝트를 불러왔습니다'); } catch (e) { toast('불러오기 실패 : ' + e.message); } }; fr.readAsText(file);
   }
@@ -7723,12 +7730,14 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
       if (f.crawler && !cs.some(c => c.kind === 'CR')) add('CR');
       if (f.psm) for (let k = 0; k <= nx; k++) if (!cs.some(c => c.kind === 'PSM' && (c.idx || 0) === k)) add('PSM', k);
     } catch (e) { /* 무시 */ } return inp; };
+  /* 3D 모델 내용 서명 : 모델 객체는 입력이 바뀔 때마다 새로 만들어지므로(프로젝트명만 바꿔도), 그림 캐시는 객체가 아니라 내용(절점·요소·재료·두께)이 같은지로 판단 */
+  function modelSig(M) { const t = JSON.stringify([M.nodes, M.elems, M.thick, M.sup, M.groups, M.L, M.W]); let h = 2166136261 >>> 0; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return t.length + ':' + h; }
   function recalc() {
     ensureCases(S.inp); ensureUids(S.inp);
     { const ae = document.activeElement; if (!(ae && ae.tagName === 'INPUT' && ae.type === 'text' && ae.closest && ae.closest('#caseTable'))) { syncAxle2(S.inp); autoNameCases(S.inp); } }
     syncCombos(S.inp);
     C.c2 = E.check2D(S.inp); C.c3 = E.check3D(S.inp);
-    C.model = MC.buildModel(S.inp); C.valid = MC.validate(C.model, S.inp); markThick(); prewarmImages();
+    C.model = MC.buildModel(S.inp); C.msig = modelSig(C.model); C.valid = MC.validate(C.model, S.inp); markThick(); prewarmImages();
   }
   // 두께 입력란 적색 표시 (비었거나 0 이하)
   function markThick() { const bad = new Set((C.valid.thickBad || []).map(t => t.path)); document.querySelectorAll('input[data-path]').forEach(i => { if (/^(sec\.(td|tw|tM|tL)|mct\.(padT|diaT))$/.test(i.getAttribute('data-path'))) i.classList.toggle('bad', bad.has(i.getAttribute('data-path'))); }); }
@@ -7827,7 +7836,7 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
   async function connectFile() {            // 저장 파일 지정 : 이후 변경 때마다 이 파일에 자동 저장
     if (IN_FRAME) { frameGuide(); return; }
     try {
-      const h1 = await window.showSaveFilePicker({ suggestedName: '복공판 구조계산서_프로젝트.json', types: [{ description: '프로젝트 파일 (JSON)', accept: { 'application/json': ['.json'] } }] });
+      const h1 = await window.showSaveFilePicker({ suggestedName: '복공판' + specTag() + ' 구조계산서_프로젝트.json', types: [{ description: '프로젝트 파일 (JSON)', accept: { 'application/json': ['.json'] } }] });
       fh = h1; await idbPut('fh', h1); SV.mode = 'file'; await doPersistNow(); toast('저장 파일 지정 : ' + h1.name + ' — 이후 변경 내용이 자동 저장됩니다');
     } catch (e) { if (e && e.name !== 'AbortError') fsFail('저장 파일 지정', e); }
   }
@@ -8580,10 +8589,11 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
     const blob = new Blob([data], { type: type || 'application/octet-stream' }), a = h('a', { href: URL.createObjectURL(blob), download: name });
     document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
+  const f1s = v => (Math.abs(v * 10 - Math.round(v * 10)) < 1e-6) ? v.toFixed(1) : v.toFixed(2), specTag = () => '(' + ((+S.inp.sec.L || 0) / 100).toFixed(2) + 'mx' + f1s(Math.round((+S.inp.sec.B || 0) / 5) * 0.05) + 'm)';      // 파일명용 규격 : 지간장 x 폭 (도면 제목과 같은 방식 : 폭은 0.05 m 단위로 반올림, 예 : (1.99mx1.0m))
   const stamp = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return d.getFullYear().toString().slice(2) + p(d.getMonth() + 1) + p(d.getDate()); };
   function downloadMct() {
     const g = MC.generateMct(S.inp);
-    download('복공판_해석모델(8.4.5)_' + stamp() + '.mct', g.text, 'text/plain');
+    download('복공판_해석모델' + specTag() + '(8.4.5)_' + stamp() + '.mct', g.text, 'text/plain');
     toast('MCT 생성 완료 : 절점 ' + g.model.nodes.length + ' · 요소 ' + g.model.elems.length);
   }
 
@@ -9063,7 +9073,7 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
     const d = (S.inp.res3d.data || {})[c.id] || {}, M = C.model; if (!M) return {};
     const al = C.c3.al, key = [userMax || 0, c.deck, c.bh, c.defl, c.deckElem, c.bhElem, al.deck.faVM, al.bhEff.faVM, Object.keys(S.inp.res3d.bhGroups).filter(k => S.inp.res3d.bhGroups[k]).join('+')].join('|');
     let ce = imgCache[c.id];
-    if (!(ce && ce.key === key && ce.m === M && ce.e === d.elem && ce.n === d.node && ce.dp === d.disp)) { if (cachedOnly) return {}; ce = imgCache[c.id] = { key, m: M, e: d.elem, n: d.node, dp: d.disp, out: {}, done: {} }; }
+    if (!(ce && ce.key === key && ce.sg === C.msig && ce.e === d.elem && ce.n === d.node && ce.dp === d.disp)) { if (cachedOnly) return {}; ce = imgCache[c.id] = { key, sg: C.msig, e: d.elem, n: d.node, dp: d.disp, out: {}, done: {} }; }
     if (cachedOnly) return ce.out;
     (only ? [only] : ['deck', 'bh', 'defl']).forEach(k => {
       if (ce.done[k]) return; ce.done[k] = true;
@@ -9091,13 +9101,13 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
     cwT = setTimeout(step, delay === undefined ? 600 : delay);
   }
   function geomImages() {   // 단면·모델·하중 그림 : 입력(res3d 제외)과 모델이 그대로면 이전 결과를 재사용 (계산서 탭 전환 지연 방지)
-    const imgs = {}, M = C.model, gk = JSON.stringify(Object.assign({}, S.inp, { res3d: null })), gc = geomImages._c;
-    if (gc && gc.M === M && gc.key === gk) return Object.assign(imgs, gc.imgs);
+    const imgs = {}, M = C.model, gk = JSON.stringify(Object.assign({}, S.inp, { res3d: null, meta: null })), gc = geomImages._c;
+    if (gc && gc.sg === C.msig && gc.key === gk) return Object.assign(imgs, gc.imgs);
     const sc = RP.drawSection(document, S.inp); imgs.sec = { url: sc.toDataURL('image/png'), w: sc.width, h: sc.height };
     const mp = RP.drawModelFigure(document, M, S.inp); imgs.model = { url: mp.toDataURL('image/png'), w: mp.width, h: mp.height };
     RP.drawLoadCases(document, M, S.inp).forEach((o, i) => { imgs['load_' + i] = { url: o.canvas.toDataURL('image/png'), w: o.canvas.width, h: o.canvas.height, cap: o.cap }; });
     if (MULTIAX && RP.drawKlAll) { const kc = RP.drawKlAll(document, S.inp); if (kc) imgs.kl_all = { url: kc.toDataURL('image/png'), w: kc.width, h: kc.height }; }      // KL-510 Case별 재하 위치 그림 (계산서 2.2.2) : 3열 격자 · 박스 1개
-    geomImages._c = { M, key: gk, imgs: Object.assign({}, imgs) };
+    geomImages._c = { sg: C.msig, key: gk, imgs: Object.assign({}, imgs) };
     return imgs;
   }
   let prewarmT = 0;   // 입력이 멈춘 뒤 유휴 시간에 그림을 미리 만들어 두어, 계산서 탭을 처음 눌러도 바로 열리게 함
@@ -9140,6 +9150,10 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
   function refreshReport(fromWarm) {     // Contour 이미지가 아직 덜 만들어졌으면 만들어진 것만 먼저 보여 주고(탭이 바로 열림), 나머지는 뒤에서 이어 만들어 채움
     if (S.tab !== 'rep') return;
     const pend = contourPending(), y = window.scrollY, box = $('#rptAll');
+    /* 입력 · 이미지 · 남은 이미지 수가 그대로면 이미 그려 둔 계산서를 다시 만들지 않음 (탭을 다시 눌러도 바로 열림) */
+    const rk = pend + '|' + JSON.stringify(S.inp) + '|' + Object.entries(S.user.imgs || {}).map(([k, v]) => k + ':' + Object.keys(v || {}).map(j => j + ((v[j] && v[j].url) ? v[j].url.length : 0)).join(',')).join(';');
+    if (box.dataset.rk === rk && box.firstChild) return;
+    box.dataset.rk = rk;
     box.innerHTML = (pend ? '<p class="note" style="margin:0 0 8px;color:#a85f00">3D 결과 Contour 이미지를 만드는 중입니다… (남은 이미지 ' + pend + '개) — 만들어지는 대로 아래 계산서에 채워집니다.</p>' : '') + RP.toHTML(RP.buildReport(reportState(false, true)), { preview: true });
     if (fromWarm) window.scrollTo(0, y);
     if (pend && !fromWarm) prewarmContours(30);
@@ -9153,14 +9167,14 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
   });
   function exportDocx() {
     const B = RP.buildReport(reportState()), u8 = RP.toDocx(B);
-    download('복공판_구조계산서_' + stamp() + '.docx', u8, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+    download('복공판_구조계산서' + specTag() + '_' + stamp() + '.docx', u8, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
     toast('계산서(.docx) 생성 완료');
   }
   function exportDxf() {
     if (!window.TBDxf) { toast('도면 모듈이 없습니다'); return; }
     try {
       const r = window.TBDxf.generate(S.inp);
-      download('복공판_도면_' + stamp() + '.dxf', r.text, 'application/dxf');
+      download('복공판_도면' + specTag() + '_' + stamp() + '.dxf', r.text, 'application/dxf');
       toast('도면(.dxf) 생성 완료 : 개체 ' + r.count + '개 · 집계 ' + r.bom.total.toFixed(2) + ' kg');
     } catch (e) { toast('도면 생성 실패 : ' + e.message, 5000); }
   }
@@ -9191,7 +9205,7 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
     if (S.tab === 'res') { refreshResults(); }
     if (S.tab === 'rep') refreshReport();
   }
-  function saveProject() { download('복공판_프로젝트_' + stamp() + '.json', snapshot(0), 'application/json'); toast('프로젝트 파일을 내려받았습니다'); }
+  function saveProject() { download('복공판' + specTag() + '_프로젝트_' + stamp() + '.json', snapshot(0), 'application/json'); toast('프로젝트 파일을 내려받았습니다'); }
   function loadProject(file) {
     const fr = new FileReader(); fr.onload = () => { try { applyProjectText(fr.result); persist(); toast('프로젝트를 불러왔습니다'); } catch (e) { toast('불러오기 실패 : ' + e.message); } }; fr.readAsText(file);
   }
