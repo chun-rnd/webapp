@@ -45,7 +45,7 @@ body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14
 .dia3 .dn{text-align:center}
 .dia3 select{width:100%;min-width:0;font:500 12.5px var(--f-mono);color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:4px 8px;text-align-last:center}
 .copy{grid-column:1/-1;margin:0;text-align:center;font-size:11.5px;color:var(--muted);letter-spacing:.01em}
-.app{display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-rows:auto minmax(420px,1fr) auto;min-height:100%;
+.app{display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-rows:auto minmax(420px,1fr) auto;height:100%;min-height:0;
   gap:12px;padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));box-sizing:border-box}
 header{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px}
 h1{font-size:20px;font-weight:600;margin:0;letter-spacing:-.01em;text-wrap:balance}
@@ -70,7 +70,7 @@ h1{font-size:20px;font-weight:600;margin:0;letter-spacing:-.01em;text-wrap:balan
 .pick b{font-weight:600}
 .hint{font-size:11.5px;color:var(--muted);background:color-mix(in srgb,var(--panel) 80%,transparent);padding:3px 8px;border-radius:3px}
 .err{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--muted)}
-aside{background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:visible;min-width:0;display:flex;flex-direction:column;align-self:stretch}   /* 그림(스테이지)과 같은 높이 */
+aside{background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow-x:hidden;overflow-y:auto;min-height:0;min-width:0;display:flex;flex-direction:column;align-self:stretch}   /* 그림(스테이지)과 같은 높이 */
 section{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
 section:last-child{border-bottom:0}
 h2{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0}
@@ -157,7 +157,7 @@ dd{margin:0;font-family:var(--f-mono);font-size:12.5px;font-variant-numeric:tabu
         <dt>철근 자중 합계</dt><dd id="d-load">–</dd>
         <dt>앵커 지지 반력 (개당 최대)</dt><dd id="d-re">–</dd>
       </dl>
-      <p class="note">철근 자중만 작용합니다. 주철근 호 양단은 반경 방향 변위 고정, 배력·가이드철근 양단은 절단면 대칭조건(회전 0)이며, 교차점은 결속된 격자 보 모델입니다. 붉을수록 처짐이 큽니다. 앵커 또는 가이드철근 표시를 끄면 앵커 없는 조건이 됩니다.</p>
+      <p class="note" style="text-align:justify;text-justify:inter-character;word-break:keep-all">철근 자중에 의한 변위 추정치이며, 앵커 개수와 배치별 상대 비교용입니다. 주철근 호 양단은 반경 방향 변위 고정, 배력·가이드철근 양단은 절단면 대칭조건(회전 0)이고, 교차점은 결속된 격자 보 모델입니다. 앵커 또는 가이드철근 표시를 끄면 앵커 없는 조건이 됩니다.</p>
     </section>
     <section>
       <h2>확대 보기</h2>
