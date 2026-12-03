@@ -145,7 +145,7 @@ dd{margin:0;font-family:var(--f-mono);font-size:12.5px;font-variant-numeric:tabu
     </section>
     <section>
       <h2>처짐 형상 (자중)</h2>
-      <label class="layer"><input type="checkbox" id="l-defl" checked><span class="sw" style="background:#c0392b"></span><span class="nm">처짐 형상 표시</span><span class="cnt" id="defl-state"></span></label>
+      <label class="layer"><input type="checkbox" id="l-defl"><span class="sw" style="background:#c0392b"></span><span class="nm">처짐 형상 표시</span><span class="cnt" id="defl-state"></span></label>
       <div class="row">
         <span class="dn">변위 배율</span>
         <input type="range" id="dscale" min="1" max="1000" step="1" value="300" aria-label="처짐 표시 배율">
@@ -715,7 +715,7 @@ function updateDeflUI(){
 }
 dscEl.oninput=()=>{DF.scale=+dscEl.value;dscV.textContent='×'+dscEl.value;if(DF.items.length&&!DF.anim)applyPos(DF.scale*DF.f);updateDeflUI();};
 deflEl.onchange=()=>{if(deflEl.checked)refreshDefl();else clearDefl();updateDeflUI();};
-function resetDefl(){deflEl.checked=true;dscEl.value=300;DF.scale=300;dscV.textContent='×300';}
+function resetDefl(){deflEl.checked=false;dscEl.value=300;DF.scale=300;dscV.textContent='×300';clearDefl();updateDeflUI();}
 window.__DF=DF;
 
 function loop(now){
