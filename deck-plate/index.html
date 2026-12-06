@@ -3728,7 +3728,7 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
         <li>판요소 종류는 3번 탭의 <b>w/ Drilling DOF</b> 체크를 따릅니다(체크 시 Allman 드릴링 요소).</li>
         <li>하중 조합별로 해석하므로 LCB 수가 많으면 시간이 더 걸립니다(기본 모델 4개 LCB 약 6~7초). 진행 막대가 LCB별로 표시되며 <b>취소</b>할 수 있습니다.</li>
         <li>결과는 <b>LCB 기준</b>과 <b>ENV 기준</b> 모두 반영할 수 있어 아래 하중명 기준 선택을 바꾸면 바로 다시 적용됩니다.</li>
-        <li>선형 정적 해석이며 자중·바닥판 압력·차륜 등 면하중은 절점 등가하중으로 환산합니다. MIDAS 결과와의 대조가 끝나기 전에는 최종 계산서에 MIDAS 결과 확인을 병행하길 권하며, DEKSA 값으로 작성된 계산서에는 해석 프로그램이 DEKSA로 표기됩니다.</li>
+        <li>선형 정적 해석이며 자중·바닥판 압력·차륜 등 면하중은 절점 등가하중으로 환산합니다. DEKSA 해석 결과는 참고용이며, 구조 안전성 판단 및 제출용 계산에는 반드시 MIDAS 해석으로 검증한 결과를 사용하여야 합니다. DEKSA 값으로 작성된 계산서에는 해석 프로그램이 DEKSA로 표기됩니다.</li>
       </ul>
       <h4>1) MIDAS 해석결과 가져오기</h4>
       <ol class="mn-ol">
@@ -4676,7 +4676,7 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
   const wasmSig = () => JSON.stringify(Object.assign({}, S.inp, { res3d: null }));
   const wasmFresh = () => !!wasmLast && wasmLast.sig === wasmSig();
   function buildPre() {
-    return card('DEKSA 구조해석 (WASM 기반 유한요소 해석 엔진 탑재)', 'DEKSA(Deck Element Kernel for Structural Analysis)는 현재 3D 모델과 하중 조합(LCB)을 즉시 해석해 응력과 수직변위 결과를 도출하는 자체 구조해석 커널입니다. 선형 정적 · 4절점 쉘(DKMQ) · 하중은 절점 등가하중으로 환산하여 적용하며, 응력은 MIDAS Avg. Nodal Von-Mises와 같은 방식으로 집계합니다. 판요소 종류(w/ Drilling DOF 체크 여부)는 3D 모델·MCT 탭의 설정을 따릅니다.',
+    return card('DEKSA 구조해석 (WASM 기반 유한요소 해석 엔진 탑재)', 'DEKSA(Deck Element Kernel for Structural Analysis)는 현재 3D 모델과 하중 조합(LCB)을 즉시 해석해 응력과 수직변위 결과를 도출하는 자체 구조해석 커널입니다. 선형 정적 · 4절점 쉘(DKMQ) · 하중은 절점 등가하중으로 환산하여 적용하며, 응력은 MIDAS Avg. Nodal Von-Mises와 같은 방식으로 집계합니다. 판요소 종류(w/ Drilling DOF 체크 여부)는 3D 모델·MCT 탭의 설정을 따릅니다. DEKSA 해석 결과는 참고용이며 그 정확성·완전성을 보증하지 않습니다. 구조 안전성 판단 및 제출용 계산에는 반드시 MIDAS 해석으로 검증한 결과를 사용하여야 하며, 검증 없는 사용으로 인한 책임은 사용자에게 있습니다.',
       h('div', { class: 'row rowpg' },
         h('button', { class: 'btn primary', id: 'btnWasm', text: 'DEKSA 해석 실행', onclick: runWasm }),
         h('button', { class: 'btn', id: 'btnWasmX', text: '취소', hidden: true, onclick: () => { WasmBridge.cancel(); } }),
@@ -7581,7 +7581,7 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
         <li>판요소 종류는 3번 탭의 <b>w/ Drilling DOF</b> 체크를 따릅니다(체크 시 Allman 드릴링 요소).</li>
         <li>하중 조합별로 해석하므로 LCB 수가 많으면 시간이 더 걸립니다(기본 모델 4개 LCB 약 6~7초). 진행 막대가 LCB별로 표시되며 <b>취소</b>할 수 있습니다.</li>
         <li>결과는 <b>LCB 기준</b>과 <b>ENV 기준</b> 모두 반영할 수 있어 아래 하중명 기준 선택을 바꾸면 바로 다시 적용됩니다.</li>
-        <li>선형 정적 해석이며 자중·바닥판 압력·차륜 등 면하중은 절점 등가하중으로 환산합니다. MIDAS 결과와의 대조가 끝나기 전에는 최종 계산서에 MIDAS 결과 확인을 병행하길 권하며, DEKSA 값으로 작성된 계산서에는 해석 프로그램이 DEKSA로 표기됩니다.</li>
+        <li>선형 정적 해석이며 자중·바닥판 압력·차륜 등 면하중은 절점 등가하중으로 환산합니다. DEKSA 해석 결과는 참고용이며, 구조 안전성 판단 및 제출용 계산에는 반드시 MIDAS 해석으로 검증한 결과를 사용하여야 합니다. DEKSA 값으로 작성된 계산서에는 해석 프로그램이 DEKSA로 표기됩니다.</li>
       </ul>
       <h4>1) MIDAS 해석결과 가져오기</h4>
       <ol class="mn-ol">
@@ -8606,7 +8606,7 @@ window.WASM_SOLVER_HTML = "<!doctype html><html><head><meta charset=\"utf-8\"><t
   const wasmSig = () => JSON.stringify(Object.assign({}, S.inp, { res3d: null }));
   const wasmFresh = () => !!wasmLast && wasmLast.sig === wasmSig();
   function buildPre() {
-    return card('DEKSA 구조해석 (WASM 기반 유한요소 해석 엔진 탑재)', 'DEKSA(Deck Element Kernel for Structural Analysis)는 현재 3D 모델과 하중 조합(LCB)을 즉시 해석해 응력과 수직변위 결과를 도출하는 자체 구조해석 커널입니다. 선형 정적 · 4절점 쉘(DKMQ) · 하중은 절점 등가하중으로 환산하여 적용하며, 응력은 MIDAS Avg. Nodal Von-Mises와 같은 방식으로 집계합니다. 판요소 종류(w/ Drilling DOF 체크 여부)는 3D 모델·MCT 탭의 설정을 따릅니다.',
+    return card('DEKSA 구조해석 (WASM 기반 유한요소 해석 엔진 탑재)', 'DEKSA(Deck Element Kernel for Structural Analysis)는 현재 3D 모델과 하중 조합(LCB)을 즉시 해석해 응력과 수직변위 결과를 도출하는 자체 구조해석 커널입니다. 선형 정적 · 4절점 쉘(DKMQ) · 하중은 절점 등가하중으로 환산하여 적용하며, 응력은 MIDAS Avg. Nodal Von-Mises와 같은 방식으로 집계합니다. 판요소 종류(w/ Drilling DOF 체크 여부)는 3D 모델·MCT 탭의 설정을 따릅니다. DEKSA 해석 결과는 참고용이며 그 정확성·완전성을 보증하지 않습니다. 구조 안전성 판단 및 제출용 계산에는 반드시 MIDAS 해석으로 검증한 결과를 사용하여야 하며, 검증 없는 사용으로 인한 책임은 사용자에게 있습니다.',
       h('div', { class: 'row rowpg' },
         h('button', { class: 'btn primary', id: 'btnWasm', text: 'DEKSA 해석 실행', onclick: runWasm }),
         h('button', { class: 'btn', id: 'btnWasmX', text: '취소', hidden: true, onclick: () => { WasmBridge.cancel(); } }),
