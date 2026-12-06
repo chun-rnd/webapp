@@ -38,16 +38,16 @@ button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:2.
 a{color:var(--info)}
 .wrap{max-width:1080px;margin:0 auto;padding:20px 16px 64px}
 h1{font-size:26px;font-weight:900;letter-spacing:-.02em;margin:4px 0 6px}
-.sub{color:var(--ink2);font-size:14px;margin:0 0 10px}
+.sub{color:var(--ink2);font-size:14px;margin:0 0 10px;text-align:justify;word-break:break-all}
 .sub b{color:var(--ink)}
-.notice{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13.5px;color:var(--ink2);margin-bottom:18px;box-shadow:var(--shadow)}
+.notice{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13.5px;color:var(--ink2);margin-bottom:18px;box-shadow:var(--shadow);text-align:justify;word-break:break-all}
 .notice b{color:var(--ink)}
 .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:10px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
 .card .k{font-size:12.5px;font-weight:700;color:var(--ink2);letter-spacing:.02em}
 .card .v{font-size:30px;font-weight:900;letter-spacing:-.02em;line-height:1.15;margin:2px 0}
 .card .v small{font-size:15px;font-weight:700;color:var(--ink2)}
-.card .d{font-size:13px;color:var(--ink2)}
+.card .d{font-size:13px;color:var(--ink2);text-align:justify;word-break:break-all}
 .card.hl{border-color:var(--accent)}
 .bar{height:8px;border-radius:99px;background:var(--surface2);overflow:hidden;display:flex;margin-top:8px}
 .bar i{display:block;height:100%}
@@ -111,7 +111,7 @@ details.folder[open ] .chev{transform:rotate(180deg)}
 .viewer:hover{background:var(--info-bg)}
 .checknote{padding:10px 16px 12px 52px;background:var(--warn-bg);border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.65;color:var(--ink2)}
 .checknote .ck{display:block;font-size:12.5px;font-weight:700;color:var(--warn);margin-bottom:2px}
-.checknote p{margin:0;text-align:justify}
+.checknote p{margin:0;text-align:justify;word-break:break-all}
 .checknote.note{background:var(--accent-bg)}
 .checknote.note .ck{color:var(--accent)}
 .wdate{font-size:12.5px;color:var(--ink2);white-space:nowrap}
@@ -120,7 +120,7 @@ details.folder[open ] .chev{transform:rotate(180deg)}
 .lc-head{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
 .lc-titles{flex:1 1 260px}
 .lc-title{font-size:15.5px;font-weight:900}
-.lc-status{font-size:13px;color:var(--ink2);margin-top:2px}
+.lc-status{font-size:13px;color:var(--ink2);margin-top:2px;text-align:justify;word-break:break-all}
 .lc-actions{display:flex;gap:8px;flex-wrap:wrap}
 .lc-btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 14px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit}
 .lc-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -129,9 +129,9 @@ details.folder[open ] .chev{transform:rotate(180deg)}
 .lc-btn.ghost[aria-pressed="true"]{background:var(--accent-bg);color:var(--accent);border-color:var(--accent)}
 .lc-progress{margin-top:12px}
 .lc-progress .bar i{background:var(--accent);transition:width .2s}
-.lc-prog-text{font-size:13px;color:var(--ink2);margin-top:6px}
+.lc-prog-text{font-size:13px;color:var(--ink2);margin-top:6px;text-align:justify;word-break:break-all}
 .lc-result{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
-.lc-sum{font-size:14px;margin-bottom:6px}
+.lc-sum{font-size:14px;margin-bottom:6px;text-align:justify;word-break:break-all}
 .lc-sum b{font-weight:900}
 .chg{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}
 .chg:last-of-type{border-bottom:none}
@@ -139,9 +139,9 @@ details.folder[open ] .chev{transform:rotate(180deg)}
 .chg .cname{flex:1 1 180px}
 .chg .cdates{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--ink2);white-space:nowrap}
 .chg .cdates b{color:var(--danger);font-weight:600}
-.lc-note{font-size:12.5px;color:var(--ink3);margin-top:8px}
+.lc-note{font-size:12.5px;color:var(--ink3);margin-top:8px;text-align:justify;word-break:break-all}
 .lc-error{margin-top:12px;background:var(--danger-bg);color:var(--danger);border-radius:10px;padding:10px 12px;font-size:13.5px;font-weight:700}
-.lc-none{font-size:14px;color:var(--ink2)}
+.lc-none{font-size:14px;color:var(--ink2);text-align:justify;word-break:break-all}
 .empty{padding:28px 16px;text-align:center;color:var(--ink3);font-size:14px}
 footer{margin-top:26px;font-size:12.5px;color:var(--ink3);text-align:center}
 @media (max-width:760px){
