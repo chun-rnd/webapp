@@ -147,7 +147,7 @@ details.folder[open ] .chev{transform:rotate(180deg)}
 .empty{padding:28px 16px;text-align:center;color:var(--ink3);font-size:14px}
 footer{margin-top:26px;font-size:12.5px;color:var(--ink3);text-align:center}
 @media (max-width:760px){
-  .tabs{position:sticky;top:0;z-index:30;background:var(--bg);padding:10px 0;display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:0}
+  .tabs{position:sticky;top:0;z-index:30;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:10px 8px;display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:10px}
   .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:7px 2px;font-size:clamp(11.5px,3.6vw,14px);letter-spacing:-.02em;white-space:nowrap}
   .tab .n{margin-left:0;font-size:11.5px;line-height:1.2}
   .cards{grid-template-columns:repeat(2,1fr)}
@@ -164,6 +164,10 @@ footer{margin-top:26px;font-size:12.5px;color:var(--ink3);text-align:center}
   .fchips{flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap;order:2}
   .chev{order:1}
   h1{font-size:22px}
+}
+@media (min-width:761px){
+  .tabs{position:sticky;top:0;z-index:30;background:var(--bg);height:60px;align-items:center;padding:10px 0;margin-top:-10px;margin-bottom:0}
+  .controls{position:sticky;top:60px;z-index:30;background:var(--bg)}
 }
 </style>
 </head>
