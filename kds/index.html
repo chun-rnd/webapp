@@ -65,7 +65,7 @@ h1{font-size:26px;font-weight:900;letter-spacing:-.02em;margin:4px 0 6px}
 .kcard.need{border-color:var(--danger);background:var(--danger-bg)}
 .kcard.need .v{color:var(--danger)}
 .kcard.check .v{color:var(--warn)}
-.controls{position:sticky;top:0;z-index:20;background:var(--bg);padding:10px 0 12px}
+.controls{padding:0 0 12px}
 .tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
 .tab{border:1px solid var(--line);background:var(--surface);color:var(--ink2);border-radius:99px;padding:8px 16px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
 .tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -147,6 +147,9 @@ details.folder[open ] .chev{transform:rotate(180deg)}
 .empty{padding:28px 16px;text-align:center;color:var(--ink3);font-size:14px}
 footer{margin-top:26px;font-size:12.5px;color:var(--ink3);text-align:center}
 @media (max-width:760px){
+  .tabs{position:sticky;top:0;z-index:30;background:var(--bg);padding:10px 0;display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:0}
+  .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:7px 2px;font-size:clamp(11.5px,3.6vw,14px);letter-spacing:-.02em;white-space:nowrap}
+  .tab .n{margin-left:0;font-size:11.5px;line-height:1.2}
   .cards{grid-template-columns:repeat(2,1fr)}
   .kcsc-cards{grid-template-columns:repeat(3,1fr);gap:6px}
   .kcard{padding:10px}
@@ -204,13 +207,12 @@ footer{margin-top:26px;font-size:12.5px;color:var(--ink3);text-align:center}
     <div class="lc-error" id="lcError" hidden></div>
   </div>
 
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="all" aria-selected="false">전체<span class="n">1,132</span></button>
+    <button class="tab" role="tab" data-tab="kds" aria-selected="true">KDS 설계기준<span class="n">488</span></button>
+    <button class="tab" role="tab" data-tab="kcs" aria-selected="false">KCS 표준시방서<span class="n">644</span></button>
+  </div>
   <div class="controls">
-    <div class="tabs" role="tablist">
-      <button class="tab" role="tab" data-tab="all" aria-selected="false">전체<span class="n">1,132</span></button>
-      <button class="tab" role="tab" data-tab="kds" aria-selected="true">KDS 설계기준<span class="n">488</span></button>
-      <button class="tab" role="tab" data-tab="kcs" aria-selected="false">KCS 표준시방서<span class="n">644</span></button>
-      <button class="tab" role="tab" data-tab="only" aria-selected="false">KCSC에만 있는 기준<span class="n">209</span></button>
-    </div>
     <div class="filters">
       <input type="search" id="q" placeholder="기준번호·기준명 검색 (예: 14 20 01, 내진)" aria-label="기준 검색">
       <select id="fStatus" aria-label="작업 상태 필터">
@@ -225,6 +227,7 @@ footer{margin-top:26px;font-size:12.5px;color:var(--ink3);text-align:center}
         <option value="older">업데이트 필요</option>
         <option value="check">확인 필요</option>
         <option value="ours_missing">우리 연도 없음</option>
+        <option value="only">KCSC에만 있는 기준</option>
       </select>
     </div>
   </div>
@@ -325,7 +328,7 @@ function render(){
   const q = qEl.value.trim().toLowerCase();
   const fs = fStatus.value, fu = fUpd.value;
   let html = "", shown = 0, total = 0, filtering = false;
-  if(curTab==="only"){
+  if(fu==="only"){
     const items = DATA.kcsc_only.filter(it=>{
       if(q && !(it.code.toLowerCase().includes(q)||it.name.toLowerCase().includes(q))) return false;
       return true;
@@ -368,14 +371,24 @@ document.querySelectorAll(".tab").forEach(btn=>{
     document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected","false"));
     btn.setAttribute("aria-selected","true");
     curTab = btn.dataset.tab;
-    const isOnly = curTab==="only";
-    fStatus.disabled = isOnly; fUpd.disabled = isOnly;
+    if(fUpd.value==="only"){ fUpd.value = ""; syncKcards(); }
+    fStatus.disabled = false;
     render();
   });
 });
 [qEl].forEach(el=>el.addEventListener("input", render));
 fStatus.addEventListener("change", render);
-fUpd.addEventListener("change", ()=>{ cardFilter = null; syncKcards(); render(); });
+fUpd.addEventListener("change", ()=>{
+  cardFilter = null;
+  if(fUpd.value==="only"){
+    document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected","false"));
+    fStatus.disabled = true;
+  } else {
+    document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected", b.dataset.tab===curTab ? "true" : "false"));
+    fStatus.disabled = false;
+  }
+  syncKcards(); render();
+});
 const kcards = document.querySelectorAll(".kcard[data-upd]");
 function syncKcards(){
   kcards.forEach(c=>{
@@ -394,7 +407,7 @@ function applyCardFilter(val){
   fUpd.value = val;
   syncKcards();
   render();
-  document.querySelector(".controls").scrollIntoView({behavior:"smooth", block:"start"});
+  document.querySelector(".tabs").scrollIntoView({behavior:"smooth", block:"start"});
 }
 kcards.forEach(c=>{
   const go = ()=>applyCardFilter(cardFilter===c.dataset.upd ? "" : c.dataset.upd);
