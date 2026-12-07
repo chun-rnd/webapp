@@ -81,6 +81,7 @@ details.folder>summary:hover{background:var(--surface2)}
 .fname{font-weight:700;font-size:15.5px}
 .fcount{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--ink3)}
 .chev{margin-left:auto;color:var(--ink3);font-size:13px;transition:transform .15s}
+.fchips{display:contents}
 details.folder[open ] .chev{transform:rotate(180deg)}
 .chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;background:var(--chip);color:var(--ink2)}
 .chip.done{background:var(--accent-bg);color:var(--accent)}
@@ -157,6 +158,8 @@ footer{margin-top:26px;font-size:12.5px;color:var(--ink3);text-align:center}
   .meta{grid-column:2;grid-row:3;justify-content:flex-start}
   .meta .viewer:first-of-type{margin-left:0}
   .checknote{padding-left:16px}
+  .fchips{flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap;order:2}
+  .chev{order:1}
   h1{font-size:22px}
 }
 </style>
@@ -316,7 +319,7 @@ function folderHTML(folder, arr, open){
   if(done) chips += '<span class="chip done">✓ 검증 완료 ' + done + '</span>';
   if(!done && !conv) chips += '<span class="chip">미시작 ' + arr.length + '</span>';
   if(need) chips += '<span class="chip need">업데이트 필요 ' + need + '</span>';
-  return '<details class="folder" ' + (open?'open':'') + '><summary><span class="fname">' + folder + '</span><span class="fcount">' + arr.length + '건</span>' + chips + '<span class="chev">▾</span></summary><div class="rows">' + arr.map(rowHTML).join("") + '</div></details>';
+  return '<details class="folder" ' + (open?'open':'') + '><summary><span class="fname">' + folder + '</span><span class="fcount">' + arr.length + '건</span><span class="fchips">' + chips + '</span><span class="chev">▾</span></summary><div class="rows">' + arr.map(rowHTML).join("") + '</div></details>';
 }
 function render(){
   const q = qEl.value.trim().toLowerCase();
