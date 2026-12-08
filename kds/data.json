@@ -1283,13 +1283,13 @@
       "year": 2021,
       "rev": "2021년 4월 12일",
       "folder": "KDS 24 00 00 교량 설계기준",
-      "status": "converted",
+      "status": "done",
       "kcsc_year": 2021,
       "kcsc_date": "2021-04-12",
       "kcsc_name": "교량 설계하중조합(한계상태설계법)",
       "upd": "match",
       "wiki": "26.12.02",
-      "verify": null,
+      "verify": "26.12.09",
       "drive": "https://drive.google.com/file/d/1QD3mHF27XJKHUd6nTZw2oJDvb9_ovIIy/view?usp=drivesdk"
     },
     {
