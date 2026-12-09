@@ -204,7 +204,6 @@ footer{margin-top:26px;font-size:12.5px;color:var(--ink3);text-align:center}
         <div class="lc-status" id="lcStatus"></div>
       </div>
       <div class="lc-actions">
-        <button class="lc-btn ghost" id="lcAuto" aria-pressed="true">자동 확인 켜짐</button>
         <button class="lc-btn primary" id="lcRun">KCSC 최신 확인</button>
       </div>
     </div>
@@ -452,13 +451,12 @@ kcards.forEach(c=>{
 
 /* ===== KCSC 정기확인: 이 페이지가 KCSC 공개 API를 직접 호출해 최신 개정일을 확인합니다 ===== */
 const KCSC_API = "https://kcsc.re.kr/api/v2/open/standard-code-tree/by-full-code?grpFullCd=";
-const LS_LAST = "kcscCheck.last", LS_AUTO = "kcscCheck.auto";
+const LS_LAST = "kcscCheck.last";
 const store = {
   get(k){ try { return window.localStorage.getItem(k); } catch(e){ return null; } },
   set(k, v){ try { window.localStorage.setItem(k, v); } catch(e){} }
 };
 const lcRun = document.getElementById("lcRun");
-const lcAuto = document.getElementById("lcAuto");
 const lcStatus = document.getElementById("lcStatus");
 const lcProgress = document.getElementById("lcProgress");
 const lcBar = document.getElementById("lcBar");
@@ -473,17 +471,11 @@ function todayStr(d){
 function esc(s){
   return String(s==null ? "" : s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
-function autoOn(){ return store.get(LS_AUTO) !== "0"; }
-function syncAutoBtn(){
-  lcAuto.textContent = autoOn() ? "자동 확인 켜짐" : "자동 확인 꺼짐";
-  lcAuto.setAttribute("aria-pressed", autoOn() ? "true" : "false");
-}
 let checkDate = "2026-12-05";
 function syncCheckDate(d){
   if(d && d > checkDate) checkDate = d;
   lcStatus.textContent = "매일 오전 9시 자동으로 확인합니다.";
 }
-lcAuto.addEventListener("click", ()=>{ store.set(LS_AUTO, autoOn() ? "0" : "1"); syncAutoBtn(); });
 lcRun.addEventListener("click", ()=>runKcscCheck());
 
 async function fetchTree(cd){
@@ -631,21 +623,11 @@ async function loadGithubCheck(){
   }catch(e){ return null; }
 }
 
-syncAutoBtn();
 syncCheckDate(store.get(LS_LAST));
 syncSummary();
 render();
 (async function(){
-  const gh = await loadGithubCheck();
-  let freshest = (gh && gh.checked_at) ? gh.checked_at : null;
-  const last = store.get(LS_LAST);
-  if(last && (!freshest || last > freshest)) freshest = last;
-  let stale = true;
-  if(freshest){
-    const t = Date.parse(freshest + "T00:00:00");
-    if(!isNaN(t)) stale = (Date.now() - t) >= 7*24*60*60*1000;
-  }
-  if(autoOn() && stale) runKcscCheck();
+  await loadGithubCheck();
 })();
 </script>
 </body>
