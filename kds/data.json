@@ -1088,14 +1088,15 @@
    "year": 2018,
    "rev": "2018년 12월 6일 제정 (원문 표지 기준)",
    "folder": "KDS 17 00 00 내진 설계기준",
-   "status": "converted",
+   "status": "done",
    "kcsc_year": 2018,
    "kcsc_date": "2018-12-06",
    "kcsc_name": "내진 설계기준",
    "upd": "match",
    "wiki": "26.11.27",
-   "verify": null,
-   "drive": "https://drive.google.com/file/d/1wBZJiYRQkhwKNuNygzMY7slgBP2T7UF9/view?usp=drivesdk"
+   "verify": "26.12.09",
+   "drive": "https://drive.google.com/file/d/1wBZJiYRQkhwKNuNygzMY7slgBP2T7UF9/view?usp=drivesdk",
+   "review": "needed"
   },
   {
    "code": "KDS 17 10 00",
