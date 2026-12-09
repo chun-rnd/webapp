@@ -4,7 +4,7 @@ name: KCSC 최신 개정일 확인
 # 현황 페이지(뮤즈 라이브러리 스페이스)가 이 파일을 읽어 표시한다.
 on:
   schedule:
-    - cron: "0 0 * * 1" # 매주 월요일 00:00 UTC (09:00 KST)
+    - cron: "0 0 * * *" # 매일 00:00 UTC (09:00 KST)
   workflow_dispatch: # GitHub Actions 탭에서 수동 실행 가능
 
 permissions:
