@@ -481,7 +481,7 @@ function syncAutoBtn(){
 let checkDate = "2026-12-05";
 function syncCheckDate(d){
   if(d && d > checkDate) checkDate = d;
-  lcStatus.textContent = "마지막 확인: " + checkDate + " · 매일 오전 9시 자동으로 확인합니다.";
+  lcStatus.textContent = "매일 오전 9시 자동으로 확인합니다.";
 }
 lcAuto.addEventListener("click", ()=>{ store.set(LS_AUTO, autoOn() ? "0" : "1"); syncAutoBtn(); });
 lcRun.addEventListener("click", ()=>runKcscCheck());
