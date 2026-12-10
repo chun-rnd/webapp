@@ -4311,17 +4311,17 @@
   {
    "code": "KDS 44 40 00",
    "name": "도로배수시설",
-   "year": 2023,
-   "rev": "2023년 1월 6일",
+   "year": 2026,
+   "rev": "2026년 10월 2일",
    "folder": "KDS 44 00 00 도로 설계기준",
-   "status": "converted",
+   "status": "done",
    "kcsc_year": 2026,
    "kcsc_date": "2026-10-02",
    "kcsc_name": "도로배수시설",
-   "upd": "older",
-   "wiki": "26.12.02",
-   "verify": null,
-   "drive": "https://drive.google.com/file/d/1WNEW-GLfnr-H2tp_7irBQaIbueG1rbY0/view?usp=drivesdk"
+   "upd": "match",
+   "wiki": "26.12.10",
+   "verify": "26.12.10",
+   "drive": "https://drive.google.com/file/d/1tgTaZuPKF-uiC1yK1Ht_3lASH809nsQN/view?usp=drivesdk"
   },
   {
    "code": "KDS 44 40 05",
