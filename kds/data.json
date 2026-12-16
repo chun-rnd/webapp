@@ -1467,15 +1467,14 @@
       "year": 2018,
       "rev": "2018년 8월 30일 개정(원문 표지 기준; 코드 KDS 24 14 50 : 2016)",
       "folder": "KDS 24 00 00 교량 설계기준",
-      "status": "done",
+      "status": "converted",
       "kcsc_year": 2018,
       "kcsc_date": "2018-08-30",
       "kcsc_name": "교량 하부구조 설계기준(일반설계법)",
       "upd": "match",
       "wiki": "26.12.02",
-      "verify": "26.12.17",
-      "drive": "https://drive.google.com/file/d/1jgZW32bUpKojTiS0uf9dRpCWtv9Od7et/view?usp=drivesdk",
-      "review": "needed"
+      "verify": null,
+      "drive": "https://drive.google.com/file/d/1jgZW32bUpKojTiS0uf9dRpCWtv9Od7et/view?usp=drivesdk"
     },
     {
       "code": "KDS 24 14 51",
