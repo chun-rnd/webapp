@@ -1403,14 +1403,15 @@
    "year": 2019,
    "rev": "2019년 5월 1일 개정(표지 기준)",
    "folder": "KDS 24 00 00 교량 설계기준",
-   "status": "converted",
+   "status": "done",
    "kcsc_year": 2019,
    "kcsc_date": "2019-05-01",
    "kcsc_name": "강교 설계기준(허용응력설계법)",
    "upd": "match",
    "wiki": "26.12.02",
-   "verify": null,
-   "drive": "https://drive.google.com/file/d/1inHjx4E-uFcB8p20n89LtvoxkLoGcPPX/view?usp=drivesdk"
+   "verify": "26.12.16",
+   "drive": "https://drive.google.com/file/d/1inHjx4E-uFcB8p20n89LtvoxkLoGcPPX/view?usp=drivesdk",
+   "review": "needed"
   },
   {
    "code": "KDS 24 14 31",
