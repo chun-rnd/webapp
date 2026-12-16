@@ -1418,14 +1418,15 @@
    "year": 2018,
    "rev": "2018년 8월 30일 개정(원문 표지 기준)",
    "folder": "KDS 24 00 00 교량 설계기준",
-   "status": "converted",
+   "status": "done",
    "kcsc_year": 2018,
    "kcsc_date": "2018-08-30",
    "kcsc_name": "강교 설계기준(한계상태설계법)",
    "upd": "match",
    "wiki": "26.12.02",
-   "verify": null,
-   "drive": "https://drive.google.com/file/d/1UgiU7HGjlDMT2fxjZQapvKzoRuW-Yeeb/view?usp=drivesdk"
+   "verify": "26.12.16",
+   "drive": "https://drive.google.com/file/d/1UgiU7HGjlDMT2fxjZQapvKzoRuW-Yeeb/view?usp=drivesdk",
+   "review": "needed"
   },
   {
    "code": "KDS 24 14 32",
