@@ -1574,16 +1574,17 @@
       "code": "KDS 24 50 05",
       "name": "GFRP 보강근용 콘크리트교 설계기준",
       "year": 2024,
-      "rev": "2024년 1월 23일 제정(연혁·후면 기준; 코드 KDS 24 50 05: 2024)",
+      "rev": "2024년 1월 23일 제정(표지·연혁 기준; 코드 KDS 24 50 05: 2024)",
       "folder": "KDS 24 00 00 교량 설계기준",
-      "status": "converted",
+      "status": "done",
       "kcsc_year": 2024,
       "kcsc_date": "2024-01-23",
       "kcsc_name": "GFRP 보강근용 콘크리트교 설계기준",
       "upd": "match",
       "wiki": "26.12.02",
-      "verify": null,
-      "drive": "https://drive.google.com/file/d/16n6LAM0Dn1HyuQmYn_L1jVLRBYCkL0Ms/view?usp=drivesdk"
+      "verify": "26.12.18",
+      "drive": "https://drive.google.com/file/d/16n6LAM0Dn1HyuQmYn_L1jVLRBYCkL0Ms/view?usp=drivesdk",
+      "review": "needed"
     },
     {
       "code": "KDS 24 90 10",
