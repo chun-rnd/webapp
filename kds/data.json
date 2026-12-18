@@ -1623,14 +1623,15 @@
       "year": 2023,
       "rev": "2023년 9월 12일 제정(표지 기준; 코드 KDS 24 90 12: 2023)",
       "folder": "KDS 24 00 00 교량 설계기준",
-      "status": "converted",
+      "status": "done",
       "kcsc_year": 2023,
       "kcsc_date": "2023-09-12",
       "kcsc_name": "교량 기타시설 설계기준(케이블교량)",
       "upd": "match",
       "wiki": "26.12.02",
-      "verify": null,
-      "drive": "https://drive.google.com/file/d/1lJAE5Ghv9EZSw-OyxZDjHnaaCocd7E8u/view?usp=drivesdk"
+      "verify": "26.12.19",
+      "drive": "https://drive.google.com/file/d/1lJAE5Ghv9EZSw-OyxZDjHnaaCocd7E8u/view?usp=drivesdk",
+      "review": "needed"
     },
     {
       "code": "KDS 27 00 00",
