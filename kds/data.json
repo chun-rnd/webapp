@@ -146,14 +146,15 @@
       "year": 2021,
       "rev": "2021년 5월 12일",
       "folder": "KDS 11 00 00 지반 설계기준",
-      "status": "converted",
+      "status": "done",
       "kcsc_year": 2021,
       "kcsc_date": "2021-05-12",
       "kcsc_name": "기초 내진 설계기준",
       "upd": "match",
       "wiki": "26.12.02",
-      "verify": null,
-      "drive": "https://drive.google.com/file/d/1UEFf2HTC-0GZ4PCY0Ds8ucQKVUV-OIcU/view?usp=drivesdk"
+      "verify": "26.12.20",
+      "drive": "https://drive.google.com/file/d/1UEFf2HTC-0GZ4PCY0Ds8ucQKVUV-OIcU/view?usp=drivesdk",
+      "review": "needed"
     },
     {
       "code": "KDS 11 50 30",
