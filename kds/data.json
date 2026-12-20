@@ -1677,14 +1677,15 @@
       "year": 2016,
       "rev": "2016년 6월 30일 제정 (원문 표지 기준; 개정일 없음)",
       "folder": "KDS 27 00 00 터널 설계기준",
-      "status": "converted",
+      "status": "done",
       "kcsc_year": 2016,
       "kcsc_date": "2016-06-30",
       "kcsc_name": "설계일반",
       "upd": "match",
       "wiki": "26.12.02",
-      "verify": null,
-      "drive": "https://drive.google.com/file/d/1KpHQDW8PyaoEu6J9RNruRYrPPYKMZMhV/view?usp=drivesdk"
+      "verify": "26.12.20",
+      "drive": "https://drive.google.com/file/d/1KpHQDW8PyaoEu6J9RNruRYrPPYKMZMhV/view?usp=drivesdk",
+      "review": "needed"
     },
     {
       "code": "KDS 27 10 20",
