@@ -310,14 +310,15 @@
       "year": 2025,
       "rev": "2025년 12월 24일",
       "folder": "KDS 11 00 00 지반 설계기준",
-      "status": "converted",
+      "status": "done",
       "kcsc_year": 2025,
       "kcsc_date": "2025-12-24",
       "kcsc_name": "기대기옹벽",
       "upd": "match",
       "wiki": "26.12.02",
-      "verify": null,
-      "drive": "https://drive.google.com/file/d/1xWBWDSm9lAdNwGYT1Pu7jwnQLsUveFSG/view?usp=drivesdk"
+      "verify": "26.12.21",
+      "drive": "https://drive.google.com/file/d/1xWBWDSm9lAdNwGYT1Pu7jwnQLsUveFSG/view?usp=drivesdk",
+      "review": "needed"
     },
     {
       "code": "KDS 11 80 25",
