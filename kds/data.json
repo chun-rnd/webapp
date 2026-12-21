@@ -341,14 +341,15 @@
       "year": 2020,
       "rev": "2020년 8월 18일",
       "folder": "KDS 11 00 00 지반 설계기준",
-      "status": "converted",
+      "status": "done",
       "kcsc_year": 2020,
       "kcsc_date": "2020-08-18",
       "kcsc_name": "비탈면 내진설계기준",
       "upd": "match",
       "wiki": "26.12.02",
-      "verify": null,
-      "drive": "https://drive.google.com/file/d/1EHhBJsBTV06Y8NkYoWh-a1Xg3nMofPsp/view?usp=drivesdk"
+      "verify": "26.12.21",
+      "drive": "https://drive.google.com/file/d/1EHhBJsBTV06Y8NkYoWh-a1Xg3nMofPsp/view?usp=drivesdk",
+      "review": "needed"
     },
     {
       "code": "KDS 12 00 00",
