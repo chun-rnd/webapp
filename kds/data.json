@@ -1789,14 +1789,15 @@
       "year": 2023,
       "rev": "2023년 9월 12일 개정 (제정 2016년 6월 30일, 원문 표지·연혁 기준; 연혁에 KDS 27 40 10 : 2022 표기도 있음 — ",
       "folder": "KDS 27 00 00 터널 설계기준",
-      "status": "converted",
+      "status": "done",
       "kcsc_year": 2023,
       "kcsc_date": "2023-09-12",
       "kcsc_name": "터널 세그먼트 라이닝",
       "upd": "match",
       "wiki": "26.12.02",
-      "verify": null,
-      "drive": "https://drive.google.com/file/d/1sXcUI4sgSepnM3hiSP7WCL51QjeGOXx_/view?usp=drivesdk"
+      "verify": "26.12.22",
+      "drive": "https://drive.google.com/file/d/1sXcUI4sgSepnM3hiSP7WCL51QjeGOXx_/view?usp=drivesdk",
+      "review": "needed"
     },
     {
       "code": "KDS 27 50 05",
