@@ -1756,14 +1756,15 @@
       "year": 2023,
       "rev": "2023년 9월 12일 개정 (제정 2016년 6월 30일, 원문 표지·연혁 기준)",
       "folder": "KDS 27 00 00 터널 설계기준",
-      "status": "converted",
+      "status": "done",
       "kcsc_year": 2023,
       "kcsc_date": "2023-09-12",
       "kcsc_name": "터널 지보재",
       "upd": "match",
       "wiki": "26.12.02",
-      "verify": null,
-      "drive": "https://drive.google.com/file/d/15WKcps1fQokLu7WGtxqcLKvwfvWJovYj/view?usp=drivesdk"
+      "verify": "26.12.22",
+      "drive": "https://drive.google.com/file/d/15WKcps1fQokLu7WGtxqcLKvwfvWJovYj/view?usp=drivesdk",
+      "review": "needed"
     },
     {
       "code": "KDS 27 40 05",
