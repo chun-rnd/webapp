@@ -1958,14 +1958,15 @@
       "year": 2026,
       "rev": "2026년 2월 23일 개정 (KDS 31 10 10 : 2026)",
       "folder": "KDS 31 00 00 기계설비 설계기준",
-      "status": "converted",
+      "status": "done",
       "kcsc_year": 2026,
       "kcsc_date": "2026-02-23",
       "kcsc_name": "기계설비설계 일반",
       "upd": "match",
       "wiki": "26.12.02",
-      "verify": null,
-      "drive": "https://drive.google.com/file/d/1Yq3ZMLU8t5Ohgfs5k888CYAJxA6eiCCh/view?usp=drivesdk"
+      "verify": "26.12.22",
+      "drive": "https://drive.google.com/file/d/1Yq3ZMLU8t5Ohgfs5k888CYAJxA6eiCCh/view?usp=drivesdk",
+      "review": "needed"
     },
     {
       "code": "KDS 31 25 05",
