@@ -2288,14 +2288,15 @@
       "year": 2026,
       "rev": "2026년 2월 23일",
       "folder": "KDS 31 00 00 기계설비 설계기준",
-      "status": "converted",
+      "status": "done",
       "kcsc_year": 2026,
       "kcsc_date": "2026-02-23",
       "kcsc_name": "냉동냉장 부하계산",
       "upd": "match",
       "wiki": "26.12.02",
-      "verify": null,
-      "drive": "https://drive.google.com/file/d/1npV6KRsBbFvUCB9-KW1Wol4TJof5MEnt/view?usp=drivesdk"
+      "verify": "26.12.22",
+      "drive": "https://drive.google.com/file/d/1npV6KRsBbFvUCB9-KW1Wol4TJof5MEnt/view?usp=drivesdk",
+      "review": "needed"
     },
     {
       "code": "KDS 31 40 15",
@@ -2303,14 +2304,15 @@
       "year": 2026,
       "rev": "2026년 2월 23일",
       "folder": "KDS 31 00 00 기계설비 설계기준",
-      "status": "converted",
+      "status": "done",
       "kcsc_year": 2026,
       "kcsc_date": "2026-02-23",
       "kcsc_name": "냉동냉장설비",
       "upd": "match",
       "wiki": "26.12.02",
-      "verify": null,
-      "drive": "https://drive.google.com/file/d/1FO-ViuMUPyGlT5m9nCy-CbiUJtluf8_a/view?usp=drivesdk"
+      "verify": "26.12.22",
+      "drive": "https://drive.google.com/file/d/1FO-ViuMUPyGlT5m9nCy-CbiUJtluf8_a/view?usp=drivesdk",
+      "review": "needed"
     },
     {
       "code": "KDS 31 40 20",
@@ -2412,14 +2414,15 @@
       "year": 2026,
       "rev": "2026년 2월 23일 제정",
       "folder": "KDS 31 00 00 기계설비 설계기준",
-      "status": "converted",
+      "status": "done",
       "kcsc_year": 2026,
       "kcsc_date": "2026-02-23",
       "kcsc_name": "기계설비 내진",
       "upd": "match",
       "wiki": "26.12.02",
-      "verify": null,
-      "drive": "https://drive.google.com/file/d/1o-tok4_zqurVqy1B2hRyXss-t5aVgQU5/view?usp=drivesdk"
+      "verify": "26.12.22",
+      "drive": "https://drive.google.com/file/d/1o-tok4_zqurVqy1B2hRyXss-t5aVgQU5/view?usp=drivesdk",
+      "review": "needed"
     },
     {
       "code": "KDS 32 10 10",
