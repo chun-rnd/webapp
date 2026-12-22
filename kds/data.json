@@ -2052,14 +2052,15 @@
       "year": 2026,
       "rev": "2026년 2월 23일 개정 (KDS 31 25 25 : 2026)",
       "folder": "KDS 31 00 00 기계설비 설계기준",
-      "status": "converted",
+      "status": "done",
       "kcsc_year": 2026,
       "kcsc_date": "2026-02-23",
       "kcsc_name": "배관설비",
       "upd": "match",
       "wiki": "26.12.02",
-      "verify": null,
-      "drive": "https://drive.google.com/file/d/1ge2FM2u0cfUBWzeqBtsqUhIMV9uzabye/view?usp=drivesdk"
+      "verify": "26.12.22",
+      "drive": "https://drive.google.com/file/d/1ge2FM2u0cfUBWzeqBtsqUhIMV9uzabye/view?usp=drivesdk",
+      "review": "needed"
     },
     {
       "code": "KDS 31 25 30",
@@ -2067,14 +2068,15 @@
       "year": 2026,
       "rev": "2026년 2월 23일 개정 (KDS 31 25 30 : 2026)",
       "folder": "KDS 31 00 00 기계설비 설계기준",
-      "status": "converted",
+      "status": "done",
       "kcsc_year": 2026,
       "kcsc_date": "2026-02-23",
       "kcsc_name": "덕트설비",
       "upd": "match",
       "wiki": "26.12.02",
-      "verify": null,
-      "drive": "https://drive.google.com/file/d/1emVrwzQeKp-Ae-ojnkrKNKT3aqnfR0Av/view?usp=drivesdk"
+      "verify": "26.12.22",
+      "drive": "https://drive.google.com/file/d/1emVrwzQeKp-Ae-ojnkrKNKT3aqnfR0Av/view?usp=drivesdk",
+      "review": "needed"
     },
     {
       "code": "KDS 31 30 05",
