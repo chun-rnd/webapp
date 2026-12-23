@@ -4304,14 +4304,15 @@
       "year": 2023,
       "rev": "2023년 1월 6일",
       "folder": "KDS 44 00 00 도로 설계기준",
-      "status": "converted",
+      "status": "done",
       "kcsc_year": 2023,
       "kcsc_date": "2023-01-06",
       "kcsc_name": "평면교차",
       "upd": "match",
       "wiki": "26.12.02",
-      "verify": null,
-      "drive": "https://drive.google.com/file/d/14B2m1nFGu8M0AVDoLD0H7-OaP1hqYPUb/view?usp=drivesdk"
+      "verify": "26.12.23",
+      "drive": "https://drive.google.com/file/d/14B2m1nFGu8M0AVDoLD0H7-OaP1hqYPUb/view?usp=drivesdk",
+      "review": "needed"
     },
     {
       "code": "KDS 44 20 20",
