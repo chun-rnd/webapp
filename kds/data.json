@@ -4430,14 +4430,15 @@
       "year": 2026,
       "rev": "2026년 10월 2일",
       "folder": "KDS 44 00 00 도로 설계기준",
-      "status": "converted",
+      "status": "done",
       "kcsc_year": 2026,
       "kcsc_date": "2026-10-02",
       "kcsc_name": "도시지역 도로배수",
       "upd": "match",
       "wiki": "26.12.12",
-      "verify": null,
-      "drive": "https://drive.google.com/file/d/14AzfR5PcOZwXeyG3CpO6rkiFjH-anT21/view?usp=drivesdk"
+      "verify": "26.12.23",
+      "drive": "https://drive.google.com/file/d/14AzfR5PcOZwXeyG3CpO6rkiFjH-anT21/view?usp=drivesdk",
+      "review": "needed"
     },
     {
       "code": "KDS 44 40 25",
