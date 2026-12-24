@@ -4924,14 +4924,15 @@
       "year": 2019,
       "rev": "2019년 4월 8일",
       "folder": "KDS 47 00 00 철도 설계기준",
-      "status": "converted",
+      "status": "done",
       "kcsc_year": 2019,
       "kcsc_date": "2019-04-08",
       "kcsc_name": "신호기 장치",
       "upd": "match",
       "wiki": "26.12.02",
-      "verify": null,
-      "drive": "https://drive.google.com/file/d/1jmsK3xOPuS47OviO0HWh8z31ldJ1Cr-Y/view?usp=drivesdk"
+      "verify": "26.12.24",
+      "drive": "https://drive.google.com/file/d/1jmsK3xOPuS47OviO0HWh8z31ldJ1Cr-Y/view?usp=drivesdk",
+      "review": "needed"
     },
     {
       "code": "KDS 47 40 15",
@@ -4939,14 +4940,15 @@
       "year": 2019,
       "rev": "2019년 4월 8일",
       "folder": "KDS 47 00 00 철도 설계기준",
-      "status": "converted",
+      "status": "done",
       "kcsc_year": 2019,
       "kcsc_date": "2019-04-08",
       "kcsc_name": "선로전환기",
       "upd": "match",
       "wiki": "26.12.02",
-      "verify": null,
-      "drive": "https://drive.google.com/file/d/1fu8pn1yiAgG4yoBIU5G7Cox4XCPqgidA/view?usp=drivesdk"
+      "verify": "26.12.24",
+      "drive": "https://drive.google.com/file/d/1fu8pn1yiAgG4yoBIU5G7Cox4XCPqgidA/view?usp=drivesdk",
+      "review": "needed"
     },
     {
       "code": "KDS 47 40 20",
