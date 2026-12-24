@@ -5071,14 +5071,15 @@
       "year": 2019,
       "rev": "2019년 4월 8일",
       "folder": "KDS 47 00 00 철도 설계기준",
-      "status": "converted",
+      "status": "done",
       "kcsc_year": 2019,
       "kcsc_date": "2019-04-08",
       "kcsc_name": "건널목안전설비",
       "upd": "match",
       "wiki": "26.12.02",
-      "verify": null,
-      "drive": "https://drive.google.com/file/d/18MezVg0itJHbbQbCvu2cy7z7FOL_w6jP/view?usp=drivesdk"
+      "verify": "26.12.24",
+      "drive": "https://drive.google.com/file/d/18MezVg0itJHbbQbCvu2cy7z7FOL_w6jP/view?usp=drivesdk",
+      "review": "needed"
     },
     {
       "code": "KDS 47 40 65",
@@ -5086,14 +5087,15 @@
       "year": 2019,
       "rev": "2019년 4월 8일",
       "folder": "KDS 47 00 00 철도 설계기준",
-      "status": "converted",
+      "status": "done",
       "kcsc_year": 2019,
       "kcsc_date": "2019-04-08",
       "kcsc_name": "열차자동정지장치",
       "upd": "match",
       "wiki": "26.12.02",
-      "verify": null,
-      "drive": "https://drive.google.com/file/d/1Yi6nLSm4-qgweSgwzuzBufff4Zk0JbvM/view?usp=drivesdk"
+      "verify": "26.12.24",
+      "drive": "https://drive.google.com/file/d/1Yi6nLSm4-qgweSgwzuzBufff4Zk0JbvM/view?usp=drivesdk",
+      "review": "needed"
     },
     {
       "code": "KDS 47 40 70",
