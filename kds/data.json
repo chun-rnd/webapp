@@ -4670,14 +4670,15 @@
       "year": 2021,
       "rev": "2021년 9월 7일 제정(표지 기준; 코드 KDS 44 90 00: 2021)",
       "folder": "KDS 44 00 00 도로 설계기준",
-      "status": "converted",
+      "status": "done",
       "kcsc_year": 2021,
       "kcsc_date": "2021-09-07",
       "kcsc_name": "도로암거구조설계기준",
       "upd": "match",
       "wiki": "26.12.02",
-      "verify": null,
-      "drive": "https://drive.google.com/file/d/1WbA1mxJDGqgP9Njoip1WjVuGTcPr7rSn/view?usp=drivesdk"
+      "verify": "26.12.24",
+      "drive": "https://drive.google.com/file/d/1WbA1mxJDGqgP9Njoip1WjVuGTcPr7rSn/view?usp=drivesdk",
+      "review": "needed"
     },
     {
       "code": "KDS 47 20 15",
