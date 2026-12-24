@@ -4638,14 +4638,15 @@
       "year": 2023,
       "rev": "2023년 1월 6일 개정(표지 기준; 코드 KDS 44 70 10: 2023)",
       "folder": "KDS 44 00 00 도로 설계기준",
-      "status": "converted",
+      "status": "done",
       "kcsc_year": 2023,
       "kcsc_date": "2023-01-06",
       "kcsc_name": "방호시설",
       "upd": "match",
       "wiki": "26.12.02",
-      "verify": null,
-      "drive": "https://drive.google.com/file/d/16tCPv397V4ldnrIti5w3CUPeapte8hwb/view?usp=drivesdk"
+      "verify": "26.12.24",
+      "drive": "https://drive.google.com/file/d/16tCPv397V4ldnrIti5w3CUPeapte8hwb/view?usp=drivesdk",
+      "review": "needed"
     },
     {
       "code": "KDS 44 80 00",
@@ -4699,14 +4700,15 @@
       "year": 2019,
       "rev": "2019년 4월 8일",
       "folder": "KDS 47 00 00 철도 설계기준",
-      "status": "converted",
+      "status": "done",
       "kcsc_year": 2019,
       "kcsc_date": "2019-04-08",
       "kcsc_name": "콘크리트궤도",
       "upd": "match",
       "wiki": "26.12.02",
-      "verify": null,
-      "drive": "https://drive.google.com/file/d/1pPpcgtz_AoYrp07mdn3qLHpEX_TYzX4J/view?usp=drivesdk"
+      "verify": "26.12.24",
+      "drive": "https://drive.google.com/file/d/1pPpcgtz_AoYrp07mdn3qLHpEX_TYzX4J/view?usp=drivesdk",
+      "review": "needed"
     },
     {
       "code": "KDS 47 20 40",
