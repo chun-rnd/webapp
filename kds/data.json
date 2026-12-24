@@ -4831,14 +4831,15 @@
       "year": 2019,
       "rev": "2019년 4월 8일",
       "folder": "KDS 47 00 00 철도 설계기준",
-      "status": "converted",
+      "status": "done",
       "kcsc_year": 2019,
       "kcsc_date": "2019-04-08",
       "kcsc_name": "전철전력설계 일반사항",
       "upd": "match",
       "wiki": "26.12.02",
-      "verify": null,
-      "drive": "https://drive.google.com/file/d/1q-uHZEzmugQ2yXJrgfSRcIw2GHkBgLwu/view?usp=drivesdk"
+      "verify": "26.12.24",
+      "drive": "https://drive.google.com/file/d/1q-uHZEzmugQ2yXJrgfSRcIw2GHkBgLwu/view?usp=drivesdk",
+      "review": "needed"
     },
     {
       "code": "KDS 47 30 20",
