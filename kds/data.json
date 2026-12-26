@@ -5471,14 +5471,15 @@
       "year": 2024,
       "rev": "2024년 12월 31일",
       "folder": "KDS 47 00 00 철도 설계기준",
-      "status": "converted",
+      "status": "done",
       "kcsc_year": 2024,
       "kcsc_date": "2024-12-31",
       "kcsc_name": "철도시설 설치 및 유지관리기준",
       "upd": "match",
       "wiki": "26.12.02",
-      "verify": null,
-      "drive": "https://drive.google.com/file/d/1TwKMep6TbP2OmgeHsIRRQVhgFefhmrDU/view?usp=drivesdk"
+      "verify": "26.12.26",
+      "drive": "https://drive.google.com/file/d/1TwKMep6TbP2OmgeHsIRRQVhgFefhmrDU/view?usp=drivesdk",
+      "review": "needed"
     },
     {
       "code": "KDS 51 00 00",
