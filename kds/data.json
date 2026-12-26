@@ -5368,16 +5368,17 @@
       "code": "KDS 47 70 60",
       "name": "터널 방재설비",
       "year": 2018,
-      "rev": "2018년 7월 수정(표지에는 KDS 47 70 60 : 2019·2019년 4월 8일 개정으로 표기되어 있으나 본문·연혁은 2016 코드·20",
+      "rev": "2018년 7월 수정 (표지에는 2019·2019년 4월 8일 개정으로 표기, 본문·연혁은 2016)",
       "folder": "KDS 47 00 00 철도 설계기준",
-      "status": "converted",
+      "status": "done",
       "kcsc_year": 2018,
       "kcsc_date": "2018-08-30",
       "kcsc_name": "터널 방재설비",
       "upd": "match",
       "wiki": "26.12.02",
-      "verify": null,
-      "drive": "https://drive.google.com/file/d/1pYysag2JFG7HeB4ny--XphICnSsI0odo/view?usp=drivesdk"
+      "verify": "26.12.26",
+      "drive": "https://drive.google.com/file/d/1pYysag2JFG7HeB4ny--XphICnSsI0odo/view?usp=drivesdk",
+      "review": "needed"
     },
     {
       "code": "KDS 47 70 70",
