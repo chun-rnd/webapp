@@ -466,7 +466,7 @@ function esc(s){
 let checkDate = "2026-12-05";
 function syncCheckDate(d){
   if(d && d > checkDate) checkDate = d;
-  lcStatus.textContent = "매일 오전 9시 자동으로 확인합니다.";
+  lcStatus.textContent = "매일 오전에 자동으로 확인합니다.";
 }
 lcRun.addEventListener("click", ()=>runKcscCheck());
 
