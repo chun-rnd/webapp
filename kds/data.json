@@ -3580,14 +3580,15 @@
       "year": 2022,
       "rev": "2022년 10월 11일 (원문 표지 기준)",
       "folder": "KDS 41 00 00 건축 구조기준",
-      "status": "converted",
+      "status": "done",
       "kcsc_year": 2022,
       "kcsc_date": "2022-10-11",
       "kcsc_name": "건축구조기준 구조검사 및 실험",
       "upd": "match",
       "wiki": "26.12.02",
-      "verify": null,
-      "drive": "https://drive.google.com/file/d/1VZlQusLHGJR19jjGl3hqIwAWyYR-4p8X/view?usp=drivesdk"
+      "verify": "26.12.27",
+      "drive": "https://drive.google.com/file/d/1VZlQusLHGJR19jjGl3hqIwAWyYR-4p8X/view?usp=drivesdk",
+      "review": "needed"
     },
     {
       "code": "KDS 41 12 00",
