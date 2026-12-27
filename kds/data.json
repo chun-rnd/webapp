@@ -3565,14 +3565,15 @@
       "year": 2024,
       "rev": "2024년 12월 24일 (원문 표지 기준)",
       "folder": "KDS 41 00 00 건축 구조기준",
-      "status": "converted",
+      "status": "done",
       "kcsc_year": 2024,
       "kcsc_date": "2024-12-24",
       "kcsc_name": "건축구조기준 총칙",
       "upd": "match",
       "wiki": "26.12.02",
-      "verify": null,
-      "drive": "https://drive.google.com/file/d/12hZmZzpDEICSCSJFeOia6BL14yPuzQbd/view?usp=drivesdk"
+      "verify": "26.12.27",
+      "drive": "https://drive.google.com/file/d/12hZmZzpDEICSCSJFeOia6BL14yPuzQbd/view?usp=drivesdk",
+      "review": "needed"
     },
     {
       "code": "KDS 41 10 10",
