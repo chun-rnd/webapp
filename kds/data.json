@@ -3739,16 +3739,17 @@
       "code": "KDS 41 40 10",
       "name": "건축물 강-콘크리트합성구조 설계기준",
       "year": 2022,
-      "rev": "2022년 10월 11일 개정",
+      "rev": "2022년 10월 11일 제정",
       "folder": "KDS 41 00 00 건축 구조기준",
-      "status": "converted",
+      "status": "done",
       "kcsc_year": 2022,
       "kcsc_date": "2022-10-11",
       "kcsc_name": "건축물 강-콘크리트합성구조 설계기준",
       "upd": "match",
       "wiki": "26.12.02",
-      "verify": null,
-      "drive": "https://drive.google.com/file/d/1cIYteJfwUqbMyY9XhlWfAOh76R3fiF6B/view?usp=drivesdk"
+      "verify": "26.12.28",
+      "drive": "https://drive.google.com/file/d/1cIYteJfwUqbMyY9XhlWfAOh76R3fiF6B/view?usp=drivesdk",
+      "review": "needed"
     },
     {
       "code": "KDS 41 40 20",
