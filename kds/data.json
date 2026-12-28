@@ -3819,14 +3819,15 @@
       "year": 2022,
       "rev": "2022년 10월 11일 개정",
       "folder": "KDS 41 00 00 건축 구조기준",
-      "status": "converted",
+      "status": "done",
       "kcsc_year": 2022,
       "kcsc_date": "2022-10-11",
       "kcsc_name": "목구조 부재설계",
       "upd": "match",
       "wiki": "26.12.02",
-      "verify": null,
-      "drive": "https://drive.google.com/file/d/1Kirz2kTotKj3-eZ9ihUk3O4o6urN-lj9/view?usp=drivesdk"
+      "verify": "26.12.28",
+      "drive": "https://drive.google.com/file/d/1Kirz2kTotKj3-eZ9ihUk3O4o6urN-lj9/view?usp=drivesdk",
+      "review": "needed"
     },
     {
       "code": "KDS 41 50 30",
@@ -3849,14 +3850,15 @@
       "year": 2022,
       "rev": "2022년 10월 11일 개정",
       "folder": "KDS 41 00 00 건축 구조기준",
-      "status": "converted",
+      "status": "done",
       "kcsc_year": 2022,
       "kcsc_date": "2022-10-11",
       "kcsc_name": "목구조 내구계획 및 공법",
       "upd": "match",
       "wiki": "26.12.02",
-      "verify": null,
-      "drive": "https://drive.google.com/file/d/19HIVmOerTr3OlZXGnfIHbAJ7H8GFlP7E/view?usp=drivesdk"
+      "verify": "26.12.28",
+      "drive": "https://drive.google.com/file/d/19HIVmOerTr3OlZXGnfIHbAJ7H8GFlP7E/view?usp=drivesdk",
+      "review": "needed"
     },
     {
       "code": "KDS 41 50 50",
