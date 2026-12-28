@@ -3837,14 +3837,15 @@
       "year": 2022,
       "rev": "2022년 10월 11일 개정",
       "folder": "KDS 41 00 00 건축 구조기준",
-      "status": "converted",
+      "status": "done",
       "kcsc_year": 2022,
       "kcsc_date": "2022-10-11",
       "kcsc_name": "목구조 접합부의 설계",
       "upd": "match",
       "wiki": "26.12.02",
-      "verify": null,
-      "drive": "https://drive.google.com/file/d/1taQww_DehcbBo_Ay6YJ37WO-nHN_GLTn/view?usp=drivesdk"
+      "verify": "26.12.28",
+      "drive": "https://drive.google.com/file/d/1taQww_DehcbBo_Ay6YJ37WO-nHN_GLTn/view?usp=drivesdk",
+      "review": "needed"
     },
     {
       "code": "KDS 41 50 40",
