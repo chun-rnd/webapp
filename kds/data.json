@@ -3933,14 +3933,15 @@
       "year": 2022,
       "rev": "2022년 10월 11일 개정",
       "folder": "KDS 41 00 00 건축 구조기준",
-      "status": "converted",
+      "status": "done",
       "kcsc_year": 2022,
       "kcsc_date": "2022-10-11",
       "kcsc_name": "조적식구조 일반",
       "upd": "match",
       "wiki": "26.12.02",
-      "verify": null,
-      "drive": "https://drive.google.com/file/d/1b7GFCARvQ2EE90RyvoHhfTOsIRx8TM_K/view?usp=drivesdk"
+      "verify": "26.12.29",
+      "drive": "https://drive.google.com/file/d/1b7GFCARvQ2EE90RyvoHhfTOsIRx8TM_K/view?usp=drivesdk",
+      "review": "needed"
     },
     {
       "code": "KDS 41 60 10",
