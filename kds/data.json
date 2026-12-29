@@ -4043,15 +4043,14 @@
       "year": 2022,
       "rev": "2022년 10월 11일 제정",
       "folder": "KDS 41 00 00 건축 구조기준",
-      "status": "done",
+      "status": "converted",
       "kcsc_year": 2022,
       "kcsc_date": "2022-10-11",
       "kcsc_name": "유리구조 설계기준",
       "upd": "match",
       "wiki": "26.12.02",
-      "verify": "26.12.29",
-      "drive": "https://drive.google.com/file/d/1pXNYgwXnPdN057gYQ3CQXoGRvZTtIsse/view?usp=drivesdk",
-      "review": "needed"
+      "verify": null,
+      "drive": "https://drive.google.com/file/d/1pXNYgwXnPdN057gYQ3CQXoGRvZTtIsse/view?usp=drivesdk"
     },
     {
       "code": "KDS 42 00 00",
