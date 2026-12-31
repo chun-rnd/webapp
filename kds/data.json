@@ -15061,13 +15061,14 @@
    "year": 2022,
    "rev": "",
    "folder": "KCS 21 00 00 가설공사",
-   "status": "todo",
+   "status": "done",
    "kcsc_year": 2022,
    "kcsc_date": "2022-02-23",
    "kcsc_name": "낙하물재해 방지시설",
    "upd": "match",
-   "wiki": null,
-   "verify": null
+   "wiki": "26.12.31",
+   "verify": "26.12.31",
+   "review": "needed"
   },
   {
    "code": "KCS 21 70 10",
