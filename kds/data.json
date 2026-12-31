@@ -15263,13 +15263,15 @@
    "year": 2024,
    "rev": "",
    "folder": "KCS 21 00 00 가설공사",
-   "status": "todo",
+   "status": "done",
    "kcsc_year": 2024,
    "kcsc_date": "2024-09-27",
    "kcsc_name": "가설흙막이 공사",
    "upd": "match",
-   "wiki": null,
-   "verify": null
+   "wiki": "26.12.31",
+   "verify": "26.12.31",
+   "review": "needed",
+   "drive": "https://drive.google.com/file/d/1NqofB6UCxEXo_6IsSbE4Hxk33ARwJx4E/view?usp=drivesdk"
   },
   {
    "code": "KCS 21 20 15",
