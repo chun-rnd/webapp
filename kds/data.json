@@ -15104,15 +15104,17 @@
    "code": "KCS 21 60 15",
    "name": "작업발판 및 통로",
    "year": 2025,
-   "rev": "",
+   "rev": "2025년 12월 24일 개정",
    "folder": "KCS 21 00 00 가설공사",
-   "status": "todo",
+   "status": "done",
    "kcsc_year": 2025,
    "kcsc_date": "2025-12-24",
    "kcsc_name": "작업발판 및 통로",
    "upd": "match",
-   "wiki": null,
-   "verify": null
+   "wiki": "26.12.31",
+   "verify": "26.12.31",
+   "drive": "https://drive.google.com/file/d/1uS8TFrwHIDlzKTt-2tmDbgk_CSDanTbe/view?usp=drivesdk",
+   "review": "needed"
   },
   {
    "code": "KCS 21 60 10",
@@ -15134,13 +15136,14 @@
    "year": 2025,
    "rev": "",
    "folder": "KCS 21 00 00 가설공사",
-   "status": "todo",
+   "status": "done",
    "kcsc_year": 2025,
    "kcsc_date": "2025-12-24",
    "kcsc_name": "비계공사 일반사항",
    "upd": "match",
-   "wiki": null,
-   "verify": null
+   "wiki": "26.12.31",
+   "verify": "26.12.31",
+   "review": "needed"
   },
   {
    "code": "KCS 21 50 20",
