@@ -15308,13 +15308,15 @@
    "year": 2022,
    "rev": "",
    "folder": "KCS 21 00 00 가설공사",
-   "status": "todo",
+   "status": "done",
    "kcsc_year": 2022,
    "kcsc_date": "2022-02-23",
    "kcsc_name": "현장가설공급설비 및 가설시설물",
    "upd": "match",
-   "wiki": null,
-   "verify": null
+   "wiki": "26.12.31",
+   "verify": "26.12.31",
+   "drive": "https://drive.google.com/file/d/1PX-4wLY0N6ISkqnz4G4XUfuOEbtDAnl3/view?usp=drivesdk",
+   "review": "needed"
   },
   {
    "code": "KCS 21 10 00",
