@@ -34,7 +34,7 @@
 <link rel="icon" href="data:," />
 <title>KDS·KCS 위키작업 현황</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f4f6f8; --surface:#ffffff; --surface2:#eef1f4; --line:#d9dee4;
@@ -60,7 +60,7 @@
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",system-ui,-apple-system,"Malgun Gothic",sans-serif;font-size:15px;line-height:1.55}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif;font-size:15px;line-height:1.55}
 button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:2.25rem}
 a{color:var(--info)}
 .wrap{max-width:1080px;margin:0 auto;padding:20px 16px 64px}
@@ -214,15 +214,15 @@ footer{margin-top:26px;font-size:12.5px;color:var(--ink3);text-align:center}
 
   <div class="cards">
     <div class="card"><div class="k">전체 기준</div><div class="v" id="sumTotal">1,329<small>건</small></div><div class="d" id="sumTotalSub">KDS 555건 · KCS 774건</div></div>
-    <div class="card hl"><div class="k">KDS 검증 완료</div><div class="v" id="sumDone">228<small>건</small></div><div class="d" id="sumDoneSub">검수완료/필요 147건/81건</div></div>
-    <div class="card"><div class="k">KDS 위키화 완료</div><div class="v" id="sumConv">260<small>건</small></div><div class="d">변환 완료 · 검증 대기</div><div class="bar"><i class="b-done" id="barDone" style="width:19%"></i><i class="b-conv" id="barConv" style="width:81%"></i></div></div>
-    <div class="card"><div class="k">KCS 미시작</div><div class="v" id="sumKcs">774<small>건</small></div><div class="d">KDS 완료 후 착수 예정</div></div>
+    <div class="card hl"><div class="k">KDS 검증 완료</div><div class="v" id="sumDone">270<small>건</small></div><div class="d" id="sumDoneSub">검수완료/필요 278건/18건</div></div>
+    <div class="card"><div class="k">KDS 위키화 완료</div><div class="v" id="sumConv">488<small>건</small></div><div class="d" id="sumConvSub">변환 완료 · 검증 대기 218건</div><div class="bar"><i class="b-done" id="barDone" style="width:19%"></i><i class="b-conv" id="barConv" style="width:81%"></i></div></div>
+    <div class="card"><div class="k">KCS 미시작</div><div class="v" id="sumKcs">748<small>건</small></div><div class="d" id="sumKcsSub">검증 완료 26건 · 원본 확보 717건</div></div>
   </div>
 
   <div class="kcsc-cards">
-    <div class="kcard ok" data-upd="match" role="button" tabindex="0" aria-pressed="false" title="누르면 KDS·KCS 전체에서 이 분류의 기준만 모아 보여줍니다"><div class="k">KCSC와 일치</div><div class="v">533건</div></div>
-    <div class="kcard need" data-upd="older" role="button" tabindex="0" aria-pressed="false" title="누르면 KDS·KCS 전체에서 이 분류의 기준만 모아 보여줍니다"><div class="k">업데이트 필요 — KCSC 제개정</div><div class="v">0건</div></div>
-    <div class="kcard check" data-upd="check" role="button" tabindex="0" aria-pressed="false" title="누르면 KDS·KCS 전체에서 이 분류의 기준만 모아 보여줍니다"><div class="k">확인 필요</div><div class="v">2건</div></div>
+    <div class="kcard ok" data-upd="match" role="button" tabindex="0" aria-pressed="false" title="누르면 KDS·KCS 전체에서 이 분류의 기준만 모아 보여줍니다"><div class="k">KCSC와 일치</div><div class="v" id="kMatch">1,328건</div></div>
+    <div class="kcard need" data-upd="older" role="button" tabindex="0" aria-pressed="false" title="누르면 KDS·KCS 전체에서 이 분류의 기준만 모아 보여줍니다"><div class="k">업데이트 필요 — KCSC 제개정</div><div class="v" id="kOlder">0건</div></div>
+    <div class="kcard check" data-upd="check" role="button" tabindex="0" aria-pressed="false" title="누르면 KDS·KCS 전체에서 이 분류의 기준만 모아 보여줍니다"><div class="k">확인 필요</div><div class="v" id="kCheck">0건</div></div>
   </div>
 
   <div class="livecheck">
@@ -239,9 +239,9 @@ footer{margin-top:26px;font-size:12.5px;color:var(--ink3);text-align:center}
   </div>
 
   <div class="tabs" role="tablist">
-    <button class="tab" role="tab" data-tab="all" aria-selected="false">전체<span class="n">1,132</span></button>
-    <button class="tab" role="tab" data-tab="kds" aria-selected="true">KDS 설계기준<span class="n">555</span></button>
-    <button class="tab" role="tab" data-tab="kcs" aria-selected="false">KCS 표준시방서<span class="n">774</span></button>
+    <button class="tab" role="tab" data-tab="all" aria-selected="false">전체<span class="n" id="tabAll">1,329</span></button>
+    <button class="tab" role="tab" data-tab="kds" aria-selected="true">KDS 설계기준<span class="n" id="tabKds">555</span></button>
+    <button class="tab" role="tab" data-tab="kcs" aria-selected="false">KCS 표준시방서<span class="n" id="tabKcs">774</span></button>
   </div>
   <div class="controls">
     <div class="filters">
@@ -279,14 +279,16 @@ const STATUS = {
 function attrEsc(s){
   return String(s==null ? "" : s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 }
-function updBadge(u){
+function updBadge(u, it){
+  if(it && it.name && it.name.indexOf("(폐지)")>=0) return '<span class="badge miss">폐지</span>';
   if(u==="match") return '<span class="badge match">일치</span>';
   if(u==="older") return '<span class="badge older">업데이트 필요</span>';
   if(u==="newer"||u==="kcsc_missing") return '<span class="badge check">확인 필요</span>';
   if(u==="ours_missing") return '<span class="badge miss">우리 연도 없음</span>';
   return "";
 }
-function updGroup(u){
+function updGroup(u, it){
+  if(it && it.name && it.name.indexOf("(폐지)")>=0) return "abolished";
   if(u==="newer"||u==="kcsc_missing") return "check";
   return u||"";
 }
@@ -313,7 +315,7 @@ function rowHTML(it){
     + stHTML
     + '<span class="code">' + it.code + '</span>'
     + '<span class="name">' + it.name + yearHTML(it) + '</span>'
-    + '<span class="meta">' + datesHTML(it) + kdate + updBadge(eu) + (it.review==="needed" ? '<span class="badge review">검수 필요</span>' : '') + (it.newrev ? '<span class="badge newrev">NEW ' + it.newrev + '</span>' : '') + (it.newrev && (!it.wiki || it.wiki < it.newrev) ? '<span class="badge mdstale">MD 미갱신</span>' : '')
+    + '<span class="meta">' + datesHTML(it) + (it.status==="todo" ? (it.drive ? '<span class="badge match">원본 확보</span>' : '<span class="badge miss">원본 없음</span>') : '') + kdate + updBadge(eu, it) + (it.review==="needed" ? '<span class="badge review">검수 필요</span>' : '') + (it.newrev ? '<span class="badge newrev">NEW ' + it.newrev + '</span>' : '') + (it.newrev && (!it.wiki || it.wiki < it.newrev) ? '<span class="badge mdstale">MD 미갱신</span>' : '')
     + '<a class="viewer" href="' + viewerURL(it.code) + '" target="_blank" rel="noopener">KCSC 원문 보기 ↗</a>'
     + (it.drive ? '<a class="viewer" href="' + it.drive + '" target="_blank" rel="noopener">드라이브 PDF ↗</a>' : '')
     + '</span></div>';
@@ -354,9 +356,10 @@ function folderHTML(folder, arr, open){
   const need = arr.filter(i=>effUpd(i)==="older").length;
   const rev = arr.filter(i=>i.review==="needed").length;
   let chips = "";
+  const todo = arr.filter(i=>i.status==="todo");
   if(conv) chips += '<span class="chip conv">위키화 완료 ' + conv + '</span>';
   if(done) chips += '<span class="chip done">✓ 검증 완료 ' + done + '</span>';
-  if(!done && !conv) chips += '<span class="chip">미시작 ' + arr.length + '</span>';
+  if(todo.length) chips += '<span class="chip">미시작 ' + todo.length + ' · 원본 확보 ' + todo.filter(i=>i.drive).length + '</span>';
   if(need) chips += '<span class="chip need">업데이트 필요 ' + need + '</span>';
   if(rev) chips += '<span class="chip review">검수 필요 ' + rev + '</span>';
   const nrev = arr.filter(i=>i.newrev).length;
@@ -366,22 +369,35 @@ function folderHTML(folder, arr, open){
   return '<details class="folder" ' + (open?'open':'') + '><summary><span class="fname">' + folder + '</span><span class="fcount">' + arr.length + '건</span><span class="fchips">' + chips + '</span><span class="chev">▾</span></summary><div class="rows">' + arr.map(rowHTML).join("") + '</div></details>';
 }
 function syncSummary(){
-  const kds = DATA.kds, kcs = DATA.kcs;
+  const kds = DATA.kds, kcs = DATA.kcs, all = kds.concat(kcs);
   const done = kds.filter(i=>i.status==="done").length;
   const conv = kds.filter(i=>i.status==="converted").length;
-  const rev = kds.concat(kcs).filter(i=>i.review==="needed").length;
-  const reviewed = kds.filter(i=>i.status==="done" && i.review!=="needed").length;
+  const wiki = kds.filter(i=>i.wiki).length;
+  const rev = all.filter(i=>i.review==="needed").length;
+  const reviewed = all.filter(i=>i.status==="done" && i.review!=="needed").length;
+  const kcsTodo = kcs.filter(i=>i.status==="todo");
+  const kcsDone = kcs.filter(i=>i.status==="done").length;
   const set = (id, v)=>{ const el=document.getElementById(id); if(el) el.innerHTML=v; };
   const setT = (id, v)=>{ const el=document.getElementById(id); if(el) el.textContent=v; };
-  set("sumTotal", (kds.length+kcs.length).toLocaleString() + "<small>건</small>");
+  set("sumTotal", all.length.toLocaleString() + "<small>건</small>");
   setT("sumTotalSub", "KDS " + kds.length + "건 · KCS " + kcs.length + "건");
   set("sumDone", done + "<small>건</small>");
   setT("sumDoneSub", rev ? ("검수완료/필요 " + reviewed + "건/" + rev + "건") : ("검수완료 " + reviewed + "건"));
-  set("sumConv", conv + "<small>건</small>");
+  set("sumConv", wiki + "<small>건</small>");
+  setT("sumConvSub", "변환 완료 · 검증 대기 " + conv + "건");
   const bd=document.getElementById("barDone"), bc=document.getElementById("barConv");
   if(bd) bd.style.width = Math.round(done/kds.length*100) + "%";
   if(bc) bc.style.width = Math.round(conv/kds.length*100) + "%";
-  set("sumKcs", kcs.length + "<small>건</small>");
+  set("sumKcs", kcsTodo.length + "<small>건</small>");
+  setT("sumKcsSub", "검증 완료 " + kcsDone + "건 · 원본 확보 " + kcsTodo.filter(i=>i.drive).length + "건");
+  setT("tabAll", all.length.toLocaleString());
+  setT("tabKds", kds.length);
+  setT("tabKcs", kcs.length);
+  const kc = {match:0, older:0, check:0};
+  all.forEach(i=>{ const g = updGroup(effUpd(i), i); if(g==="match") kc.match++; else if(g==="older") kc.older++; else if(g==="check") kc.check++; });
+  setT("kMatch", kc.match.toLocaleString() + "건");
+  setT("kOlder", kc.older + "건");
+  setT("kCheck", kc.check + "건");
 }
 function render(){
   const q = qEl.value.trim().toLowerCase();
@@ -409,8 +425,8 @@ function render(){
     const filtered = items.filter(it=>{
       if(q && !(it.code.toLowerCase().includes(q)||it.name.toLowerCase().includes(q))) return false;
       if(fs && it.status!==fs) return false;
-      if(cardFilter){ if(updGroup(effUpd(it))!==cardFilter) return false; }
-      else if(fu && updGroup(effUpd(it))!==fu) return false;
+      if(cardFilter){ if(updGroup(effUpd(it), it)!==cardFilter) return false; }
+      else if(fu && updGroup(effUpd(it), it)!==fu) return false;
       return true;
     });
     shown = filtered.length;
@@ -543,10 +559,11 @@ function applyLive(leaves, names, source){
   });
   LIVE = {dates: dates, upds: upds, source: source || "manual"};
   const counts = {match: 0, older: 0, check: 0};
-  upds.forEach(u=>{
-    if(u==="match") counts.match++;
-    else if(u==="older") counts.older++;
-    else if(u==="newer"||u==="kcsc_missing") counts.check++;
+  all.forEach(it=>{
+    const g = updGroup(upds.get(it.code), it);
+    if(g==="match") counts.match++;
+    else if(g==="older") counts.older++;
+    else if(g==="check") counts.check++;
   });
   return {changed: changed, newCodes: newCodes, counts: counts};
 }
