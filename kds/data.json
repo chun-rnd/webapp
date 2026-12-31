@@ -15340,16 +15340,18 @@
   {
    "code": "KCS 21 00 00",
    "name": "가설공사(`23.3) 수정",
-   "year": null,
-   "rev": "",
+   "year": 2023,
+   "rev": "2023년 1월 31일 개정",
    "folder": "KCS 21 00 00 가설공사",
-   "status": "todo",
+   "status": "done",
    "kcsc_year": 2023,
    "kcsc_date": "2023-01-31",
    "kcsc_name": "가설공사",
-   "upd": "ours_missing",
-   "wiki": null,
-   "verify": null
+   "upd": "match",
+   "wiki": "26.12.31",
+   "verify": "26.12.31",
+   "drive": "https://drive.google.com/file/d/1C5o-TuDzDL5XXvH34Oxa-pOfPVdkuqL1/view?usp=drivesdk",
+   "review": "needed"
   },
   {
    "code": "KCS 12 30 35",
