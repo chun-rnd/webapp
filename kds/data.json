@@ -15201,13 +15201,14 @@
    "year": 2023,
    "rev": "",
    "folder": "KCS 21 00 00 가설공사",
-   "status": "todo",
+   "status": "done",
    "kcsc_year": 2023,
    "kcsc_date": "2023-01-31",
    "kcsc_name": "거푸집 및 동바리공사 일반사항",
    "upd": "match",
-   "wiki": null,
-   "verify": null
+   "wiki": "26.12.31",
+   "verify": "26.12.31",
+   "review": "needed"
   },
   {
    "code": "KCS 21 45 10",
