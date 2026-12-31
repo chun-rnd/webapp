@@ -145,6 +145,8 @@ button.st::after{content:"";position:absolute;inset:-7px;border-radius:50%}
 .badge.review{background:var(--warn-bg);color:var(--warn)}
 .badge.newrev{background:#ffe3e3;color:#c81e1e}
 .chip.newrev{background:#ffe3e3;color:#c81e1e}
+.badge.mdstale{background:#fff1d6;color:#9a5b00}
+.chip.mdstale{background:#fff1d6;color:#9a5b00}
 .viewer{font-size:12.5px;font-weight:700;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:5px 10px;color:var(--info);white-space:nowrap;display:inline-flex;align-items:center;min-height:2rem}
 .viewer:hover{background:var(--info-bg)}
 .checknote{padding:10px 16px 12px 52px;background:var(--warn-bg);border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.65;color:var(--ink2)}
@@ -311,7 +313,7 @@ function rowHTML(it){
     + stHTML
     + '<span class="code">' + it.code + '</span>'
     + '<span class="name">' + it.name + yearHTML(it) + '</span>'
-    + '<span class="meta">' + datesHTML(it) + kdate + updBadge(eu) + (it.review==="needed" ? '<span class="badge review">검수 필요</span>' : '') + (it.newrev ? '<span class="badge newrev">NEW ' + it.newrev + '</span>' : '')
+    + '<span class="meta">' + datesHTML(it) + kdate + updBadge(eu) + (it.review==="needed" ? '<span class="badge review">검수 필요</span>' : '') + (it.newrev ? '<span class="badge newrev">NEW ' + it.newrev + '</span>' : '') + (it.newrev && (!it.wiki || it.wiki < it.newrev) ? '<span class="badge mdstale">MD 미갱신</span>' : '')
     + '<a class="viewer" href="' + viewerURL(it.code) + '" target="_blank" rel="noopener">KCSC 원문 보기 ↗</a>'
     + (it.drive ? '<a class="viewer" href="' + it.drive + '" target="_blank" rel="noopener">드라이브 PDF ↗</a>' : '')
     + '</span></div>';
@@ -359,6 +361,8 @@ function folderHTML(folder, arr, open){
   if(rev) chips += '<span class="chip review">검수 필요 ' + rev + '</span>';
   const nrev = arr.filter(i=>i.newrev).length;
   if(nrev) chips += '<span class="chip newrev">NEW ' + nrev + '</span>';
+  const stale = arr.filter(i=>i.newrev && (!i.wiki || i.wiki < i.newrev)).length;
+  if(stale) chips += '<span class="chip mdstale">MD 미갱신 ' + stale + '</span>';
   return '<details class="folder" ' + (open?'open':'') + '><summary><span class="fname">' + folder + '</span><span class="fcount">' + arr.length + '건</span><span class="fchips">' + chips + '</span><span class="chev">▾</span></summary><div class="rows">' + arr.map(rowHTML).join("") + '</div></details>';
 }
 function syncSummary(){
