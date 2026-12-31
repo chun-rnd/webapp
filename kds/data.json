@@ -13895,16 +13895,18 @@
   {
    "code": "KCS 24 71 00",
    "name": "케이블공사(한계상태설계법) 수정",
-   "year": null,
+   "year": 2023,
    "rev": "",
    "folder": "KCS 24 00 00 교량공사",
-   "status": "todo",
+   "status": "done",
    "kcsc_year": 2023,
    "kcsc_date": "2023-09-12",
    "kcsc_name": "케이블공사(한계상태설계법)",
-   "upd": "ours_missing",
-   "wiki": null,
-   "verify": null
+   "upd": "match",
+   "wiki": "26.12.31",
+   "verify": "26.12.31",
+   "drive": "https://drive.google.com/file/d/1Cry-aHHmxYnKnzLA8SIsUzCOAzkj8QHt/view?usp=drivesdk",
+   "review": "needed"
   },
   {
    "code": "KCS 24 61 10",
