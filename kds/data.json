@@ -15208,15 +15208,17 @@
    "code": "KCS 21 45 10",
    "name": "노면 복공",
    "year": 2024,
-   "rev": "",
+   "rev": "2024년 9월 27일 개정",
    "folder": "KCS 21 00 00 가설공사",
-   "status": "todo",
+   "status": "done",
    "kcsc_year": 2024,
    "kcsc_date": "2024-09-27",
    "kcsc_name": "노면 복공",
    "upd": "match",
-   "wiki": null,
-   "verify": null
+   "wiki": "26.12.31",
+   "verify": "26.12.31",
+   "drive": "https://drive.google.com/file/d/13kRHAz4sFT7etiK7pOtdoiCRzhBXEHu-/view?usp=drivesdk",
+   "review": "needed"
   },
   {
    "code": "KCS 21 45 05",
