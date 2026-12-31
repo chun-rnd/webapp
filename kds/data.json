@@ -15224,15 +15224,13 @@
    "year": 2024,
    "rev": "",
    "folder": "KCS 21 00 00 가설공사",
-   "status": "done",
+   "status": "todo",
    "kcsc_year": 2024,
    "kcsc_date": "2024-09-27",
    "kcsc_name": "가설교량",
    "upd": "match",
-   "wiki": "26.12.31",
-   "verify": "26.12.31",
-   "drive": "https://drive.google.com/file/d/17kp5kfay3PqBgV9gdqBN5W7BVjBfPz1U/view?usp=drivesdk",
-   "review": "needed"
+   "wiki": null,
+   "verify": null
   },
   {
    "code": "KCS 21 40 00",
@@ -15266,16 +15264,18 @@
   {
    "code": "KCS 21 20 15",
    "name": "환경관리시설 수정",
-   "year": null,
+   "year": 2018,
    "rev": "",
    "folder": "KCS 21 00 00 가설공사",
-   "status": "todo",
+   "status": "done",
    "kcsc_year": 2018,
    "kcsc_date": "2018-08-30",
    "kcsc_name": "환경관리시설",
-   "upd": "ours_missing",
-   "wiki": null,
-   "verify": null
+   "upd": "match",
+   "wiki": "26.12.31",
+   "verify": "26.12.31",
+   "drive": "https://drive.google.com/file/d/62bd946aebf24ee25b02bfeddb9dc04e/view?usp=drivesdk",
+   "review": "needed"
   },
   {
    "code": "KCS 21 20 10",
