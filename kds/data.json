@@ -15177,13 +15177,14 @@
    "year": 2025,
    "rev": "",
    "folder": "KCS 21 00 00 가설공사",
-   "status": "todo",
+   "status": "done",
    "kcsc_year": 2025,
    "kcsc_date": "2025-12-24",
    "kcsc_name": "작업발판 일체형·특수  거푸집 및 동바리",
    "upd": "match",
-   "wiki": null,
-   "verify": null
+   "wiki": "26.12.31",
+   "verify": "26.12.31",
+   "review": "needed"
   },
   {
    "code": "KCS 21 50 05",
