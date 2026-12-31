@@ -351,17 +351,18 @@
       "code": "KDS 12 00 00",
       "name": "건설측량 설계기준",
       "year": 2023,
-      "rev": "2023년 6월 30일 (원문 표지 기준)",
+      "rev": "2023년 1월 2일 (원문 표지 기준, 제정)",
       "folder": "KDS 12 00 00 건설측량 설계기준",
-      "status": "converted",
+      "status": "done",
       "kcsc_year": 2024,
       "kcsc_date": "2024-11-15",
       "kcsc_name": "건설공사 측량",
       "upd": "match",
       "note": "표지는 2023년 1월 2일 제정이나, 체계표 내용이 KCSC 2024-11-15 버전 한글파일과 동일하여 최신본임. MD 개정일 '2023년 6월 30일'은 숨은 KDS 41 10 05 텍스트층에서 온 오독으로, 2026-12-06 '2023년 1월 2일 제정'으로 바로잡음.",
       "wiki": "26.11.27",
-      "verify": null,
-      "drive": "https://drive.google.com/file/d/1XlpL2dnv8Dm7AIQZI-EblLOyu54YqalS/view?usp=drivesdk"
+      "verify": "27.01.01",
+      "drive": "https://drive.google.com/file/d/1XlpL2dnv8Dm7AIQZI-EblLOyu54YqalS/view?usp=drivesdk",
+      "review": "needed"
     },
     {
       "code": "KDS 12 10 05",
