@@ -15122,13 +15122,15 @@
    "year": 2025,
    "rev": "",
    "folder": "KCS 21 00 00 가설공사",
-   "status": "todo",
+   "status": "done",
    "kcsc_year": 2025,
    "kcsc_date": "2025-12-24",
    "kcsc_name": "비계",
    "upd": "match",
-   "wiki": null,
-   "verify": null
+   "wiki": "26.12.31",
+   "verify": "26.12.31",
+   "drive": "https://drive.google.com/file/d/1fv8tRIxBvGsVP9yZfW_-_ieXqDx3Q98v/view?usp=drivesdk",
+   "review": "needed"
   },
   {
    "code": "KCS 21 60 05",
@@ -15208,17 +15210,15 @@
    "code": "KCS 21 45 10",
    "name": "노면 복공",
    "year": 2024,
-   "rev": "2024년 9월 27일 개정",
+   "rev": "",
    "folder": "KCS 21 00 00 가설공사",
-   "status": "done",
+   "status": "todo",
    "kcsc_year": 2024,
    "kcsc_date": "2024-09-27",
    "kcsc_name": "노면 복공",
    "upd": "match",
-   "wiki": "26.12.31",
-   "verify": "26.12.31",
-   "drive": "https://drive.google.com/file/d/13kRHAz4sFT7etiK7pOtdoiCRzhBXEHu-/view?usp=drivesdk",
-   "review": "needed"
+   "wiki": null,
+   "verify": null
   },
   {
    "code": "KCS 21 45 05",
