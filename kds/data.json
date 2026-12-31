@@ -13913,13 +13913,14 @@
    "year": null,
    "rev": "",
    "folder": "KCS 24 00 00 교량공사",
-   "status": "todo",
+   "status": "done",
    "kcsc_year": 2023,
    "kcsc_date": "2023-09-12",
    "kcsc_name": "구조물 해체(한계상태설계법)",
    "upd": "ours_missing",
-   "wiki": null,
-   "verify": null
+   "wiki": "26.12.31",
+   "verify": "26.12.31",
+   "review": "needed"
   },
   {
    "code": "KCS 24 71 00",
