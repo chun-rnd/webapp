@@ -15134,7 +15134,7 @@
    "code": "KCS 21 60 05",
    "name": "비계공사 일반사항",
    "year": 2025,
-   "rev": "",
+   "rev": "2025년 12월 24일 개정",
    "folder": "KCS 21 00 00 가설공사",
    "status": "done",
    "kcsc_year": 2025,
@@ -15143,6 +15143,7 @@
    "upd": "match",
    "wiki": "26.12.31",
    "verify": "26.12.31",
+   "drive": "https://drive.google.com/file/d/1zxv8fYnPvGG10mnjplOIaBa90gKItJdq/view?usp=drivesdk",
    "review": "needed"
   },
   {
