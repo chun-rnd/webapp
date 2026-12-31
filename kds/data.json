@@ -15551,15 +15551,16 @@
    "year": 2026,
    "rev": "2026년 12월 31일 개정",
    "folder": "KCS 10 00 00 공통공사",
-   "status": "todo",
+   "status": "done",
    "kcsc_year": 2026,
    "kcsc_date": "2026-12-31",
    "kcsc_name": "시험",
    "upd": "match",
-   "wiki": null,
-   "verify": null,
+   "wiki": "26.12.31",
+   "verify": "26.12.31",
    "newrev": "26.12.31",
-   "drive": "https://drive.google.com/file/d/1AQwQtm-1f8_peDNJ24hOG1pN2gKYEfgb/view?usp=drivesdk"
+   "drive": "https://drive.google.com/file/d/1AQwQtm-1f8_peDNJ24hOG1pN2gKYEfgb/view?usp=drivesdk",
+   "review": "needed"
   },
   {
    "code": "KCS 10 30 15",
