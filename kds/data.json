@@ -15224,13 +15224,15 @@
    "year": 2024,
    "rev": "",
    "folder": "KCS 21 00 00 가설공사",
-   "status": "todo",
+   "status": "done",
    "kcsc_year": 2024,
    "kcsc_date": "2024-09-27",
    "kcsc_name": "가설교량",
    "upd": "match",
-   "wiki": null,
-   "verify": null
+   "wiki": "26.12.31",
+   "verify": "26.12.31",
+   "drive": "https://drive.google.com/file/d/17kp5kfay3PqBgV9gdqBN5W7BVjBfPz1U/view?usp=drivesdk",
+   "review": "needed"
   },
   {
    "code": "KCS 21 40 00",
