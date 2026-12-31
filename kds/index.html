@@ -311,7 +311,7 @@ function rowHTML(it){
     + stHTML
     + '<span class="code">' + it.code + '</span>'
     + '<span class="name">' + it.name + yearHTML(it) + '</span>'
-    + '<span class="meta">' + datesHTML(it) + kdate + updBadge(eu) + (it.review==="needed" ? '<span class="badge review">검수 필요</span>' : '') + (it.newrev ? '<span class="badge newrev">신규 개정 ' + it.newrev + '</span>' : '')
+    + '<span class="meta">' + datesHTML(it) + kdate + updBadge(eu) + (it.review==="needed" ? '<span class="badge review">검수 필요</span>' : '') + (it.newrev ? '<span class="badge newrev">NEW ' + it.newrev + '</span>' : '')
     + '<a class="viewer" href="' + viewerURL(it.code) + '" target="_blank" rel="noopener">KCSC 원문 보기 ↗</a>'
     + (it.drive ? '<a class="viewer" href="' + it.drive + '" target="_blank" rel="noopener">드라이브 PDF ↗</a>' : '')
     + '</span></div>';
@@ -358,7 +358,7 @@ function folderHTML(folder, arr, open){
   if(need) chips += '<span class="chip need">업데이트 필요 ' + need + '</span>';
   if(rev) chips += '<span class="chip review">검수 필요 ' + rev + '</span>';
   const nrev = arr.filter(i=>i.newrev).length;
-  if(nrev) chips += '<span class="chip newrev">신규 개정 ' + nrev + '</span>';
+  if(nrev) chips += '<span class="chip newrev">NEW ' + nrev + '</span>';
   return '<details class="folder" ' + (open?'open':'') + '><summary><span class="fname">' + folder + '</span><span class="fcount">' + arr.length + '건</span><span class="fchips">' + chips + '</span><span class="chev">▾</span></summary><div class="rows">' + arr.map(rowHTML).join("") + '</div></details>';
 }
 function syncSummary(){
