@@ -95,11 +95,12 @@ h1{font-size:26px;font-weight:900;letter-spacing:-.02em;margin:4px 0 6px}
 .kcard{border-radius:12px;padding:12px 16px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow);cursor:pointer;word-break:keep-all}
 .kcard:hover{border-color:var(--ink3)}
 .kcard:focus-visible{outline:2px solid var(--info);outline-offset:2px}
-.kcard.active{box-shadow:var(--shadow),0 0 0 2px var(--info) inset}
+.kcard.ok.active{border-color:var(--accent);background:var(--accent-bg);box-shadow:var(--shadow),0 0 0 1px var(--accent) inset}
+.kcard.need.active{border-color:var(--danger);background:var(--danger-bg);box-shadow:var(--shadow),0 0 0 1px var(--danger) inset}
+.kcard.check.active{border-color:var(--warn);background:var(--warn-bg);box-shadow:var(--shadow),0 0 0 1px var(--warn) inset}
 .kcard .v{font-size:24px;font-weight:900}
 .kcard .k{font-size:13px;color:var(--ink2);font-weight:700}
 .kcard.ok .v{color:var(--accent)}
-.kcard.need{border-color:var(--danger);background:var(--danger-bg)}
 .kcard.need .v{color:var(--danger)}
 .kcard.check .v{color:var(--warn)}
 .controls{padding:0 0 12px}
