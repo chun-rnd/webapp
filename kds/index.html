@@ -82,7 +82,7 @@ h1{font-size:26px;font-weight:900;letter-spacing:-.02em;margin:4px 0 6px}
 .card.clickable:hover{border-color:var(--ink3)}
 .card.clickable:focus-visible{outline:2px solid var(--info);outline-offset:2px}
 .card.selected{border-color:var(--accent);box-shadow:var(--shadow),0 0 0 2px var(--accent) inset}
-.fav-btn{grid-column:4;grid-row:1;justify-self:end;width:36px;height:36px;min-height:36px;border:0;background:transparent;color:var(--ink3);font-size:21px;line-height:1;cursor:pointer;padding:0;font-family:inherit;border-radius:50%}
+.fav-btn{flex:none;margin-left:auto;width:36px;height:36px;min-height:36px;border:0;background:transparent;color:var(--ink3);font-size:21px;line-height:1;cursor:pointer;padding:0;font-family:inherit;border-radius:50%}
 .fav-btn:hover{background:var(--surface2);color:var(--warn)}
 .fav-btn.on{color:var(--warn)}
 .fav-btn:focus-visible{outline:2px solid var(--info);outline-offset:1px}
@@ -120,13 +120,14 @@ details.folder>summary:hover{background:var(--surface2)}
 .chev{margin-left:auto;color:var(--ink3);font-size:13px;transition:transform .15s}
 .fchips{display:contents}
 details.folder[open ] .chev{transform:rotate(180deg)}
+details.folder>summary .fav-btn + .chev{margin-left:0}
 .chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;background:var(--chip);color:var(--ink2)}
 .chip.done{background:var(--accent-bg);color:var(--accent)}
 .chip.conv{background:var(--info-bg);color:var(--info)}
 .chip.need{background:var(--danger-bg);color:var(--danger)}
 .chip.review{background:var(--warn-bg);color:var(--warn)}
 .rows{border-top:1px solid var(--line)}
-.row{display:grid;grid-template-columns:26px 128px minmax(0,1fr) 36px;grid-template-rows:auto auto;column-gap:10px;row-gap:5px;align-items:center;padding:10px 16px 11px;border-bottom:1px solid var(--line)}
+.row{display:grid;grid-template-columns:26px 128px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;row-gap:5px;align-items:center;padding:10px 16px 11px;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:none}
 .row:hover{background:var(--surface2)}
 .st{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;flex:none}
@@ -200,9 +201,9 @@ footer{margin-top:26px;font-size:12.5px;color:var(--ink3);text-align:center}
   .kcsc-cards{grid-template-columns:repeat(3,1fr);gap:6px}
   .kcard{padding:10px}
   .kcard .v{font-size:20px}
-  .row{grid-template-columns:26px 1fr 36px;grid-template-rows:auto auto auto}
+  .row{grid-template-columns:26px 1fr;grid-template-rows:auto auto auto}
   .code{grid-column:2;grid-row:1}
-  .fav-btn{grid-column:3;grid-row:1}
+  .fav-btn{order:1}
   .st{grid-row:1}
   .name{grid-column:2;grid-row:2;white-space:normal;word-break:keep-all}
   .meta{grid-column:2;grid-row:3;justify-content:flex-start}
@@ -225,7 +226,7 @@ footer{margin-top:26px;font-size:12.5px;color:var(--ink3);text-align:center}
 
   <div class="cards">
     <div class="card clickable selected" id="cardAll" role="button" tabindex="0" aria-pressed="true" title="누르면 전체 기준을 보여줍니다"><div class="k">전체 기준</div><div class="v" id="sumTotal">1,328<small>건</small></div><div class="d" id="sumTotalSub">KDS 555건 · KCS 773건</div></div>
-    <div class="card clickable" id="cardFav" role="button" tabindex="0" aria-pressed="false" title="누르면 즐겨찾기 기준만 보여줍니다"><div class="k">즐겨찾기</div><div class="v" id="sumFav">0<small>건</small></div><div class="d" id="sumFavSub">행 오른쪽 ☆를 눌러 등록</div></div>
+    <div class="card clickable" id="cardFav" role="button" tabindex="0" aria-pressed="false" title="누르면 즐겨찾기 그룹의 기준만 보여줍니다"><div class="k">즐겨찾기</div><div class="v" id="sumFav">0<small>건</small></div><div class="d" id="sumFavSub">분류 폴더 ☆를 눌러 그룹 등록</div></div>
     <div class="card"><div class="k">KDS 위키화</div><div class="v" id="sumConv">270<small>건</small> <span class="v-total">/ 555<small>건</small></span></div><div class="d" id="sumConvSub">검증 완료 · 검증 대기 11건</div><div class="bar"><i class="b-done" id="barDone" style="width:19%"></i><i class="b-conv" id="barConv" style="width:81%"></i></div></div>
     <div class="card"><div class="k">KCS 위키화</div><div class="v" id="sumKcs">28<small>건</small> <span class="v-total">/ 773<small>건</small></span></div><div class="d" id="sumKcsSub">검증 완료 · 검증 대기 9건</div></div>
   </div>
@@ -326,7 +327,6 @@ function rowHTML(it){
     + stHTML
     + '<span class="code">' + it.code + '</span>'
     + '<span class="name">' + it.name + yearHTML(it) + '</span>'
-    + favBtnHTML(it.code)
     + '<span class="meta">' + datesHTML(it) + (it.status==="todo" ? (it.drive ? '<span class="badge match">원본 확보</span>' : '<span class="badge miss">원본 없음</span>') : '') + kdate + updBadge(eu, it) + (it.review==="needed" ? '<span class="badge review">검수 필요</span>' : '') + (it.newrev ? '<span class="badge newrev">NEW ' + it.newrev + '</span>' : '') + (it.newrev && (!it.wiki || it.wiki < it.newrev) ? '<span class="badge mdstale">MD 미갱신</span>' : '')
     + '<a class="viewer" href="' + viewerURL(it.code) + '" target="_blank" rel="noopener">KCSC 원문 보기 ↗</a>'
     + (it.drive ? '<a class="viewer" href="' + it.drive + '" target="_blank" rel="noopener">드라이브 PDF ↗</a>' : '')
@@ -349,20 +349,41 @@ function onlyRowHTML(it){
     + '<span class="meta">' + (dt ? '<span class="kdate">KCSC 최신 <b>' + dt + '</b></span>' : '')
     + '<a class="viewer" href="' + viewerURL(it.code) + '" target="_blank" rel="noopener">KCSC 원문 보기 ↗</a></span></div>';
 }
-const FAV_KEY = "kds-kcs-favorites";
+const FAV_KEY = "kds-kcs-favorite-groups";
+const FAV_OLD_KEY = "kds-kcs-favorites";
 let favSet = new Set();
-try { favSet = new Set(JSON.parse(window.localStorage.getItem(FAV_KEY) || "[]")); } catch(e){}
+try {
+  const savedGroups = window.localStorage.getItem(FAV_KEY);
+  if(savedGroups !== null){
+    favSet = new Set(JSON.parse(savedGroups || "[]"));
+  } else {
+    // 기존 개별 기준 즐겨찾기를 그 기준이 속한 분류 폴더(그룹) 즐겨찾기로 변환
+    const oldCodes = JSON.parse(window.localStorage.getItem(FAV_OLD_KEY) || "[]");
+    if(Array.isArray(oldCodes) && oldCodes.length){
+      const folderOf = new Map(DATA.kds.concat(DATA.kcs).map(it=>[it.code, it.folder]));
+      oldCodes.forEach(code=>{ const f = folderOf.get(code); if(f) favSet.add(f); });
+      window.localStorage.setItem(FAV_KEY, JSON.stringify([...favSet]));
+    }
+  }
+  window.localStorage.removeItem(FAV_OLD_KEY);
+} catch(e){}
+(function(){
+  const known = new Set(DATA.kds.concat(DATA.kcs).map(it=>it.folder));
+  favSet = new Set([...favSet].filter(f=>known.has(f)));
+})();
 let favOnly = false;
 function saveFavs(){ try { window.localStorage.setItem(FAV_KEY, JSON.stringify([...favSet])); } catch(e){} }
-function favBtnHTML(code){
-  const on = favSet.has(code);
-  return '<button type="button" class="fav-btn' + (on ? ' on' : '') + '" data-fav="' + code + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + code + (on ? ' 즐겨찾기 해제' : ' 즐겨찾기 등록') + '" title="' + (on ? '즐겨찾기 해제' : '즐겨찾기 등록') + '">' + (on ? '★' : '☆') + '</button>';
+function favCount(){ return DATA.kds.concat(DATA.kcs).filter(it=>favSet.has(it.folder)).length; }
+function favBtnHTML(folder){
+  const on = favSet.has(folder);
+  const label = folder + (on ? ' 그룹 즐겨찾기 해제' : ' 그룹 즐겨찾기 등록');
+  return '<button type="button" class="fav-btn' + (on ? ' on' : '') + '" data-fav-group="' + attrEsc(folder) + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + attrEsc(label) + '" title="' + attrEsc(label) + '">' + (on ? '★' : '☆') + '</button>';
 }
 function syncFavCards(){
-  const n = favSet.size;
+  const n = favCount();
   const v = document.getElementById("sumFav"), sub = document.getElementById("sumFavSub");
   if(v) v.innerHTML = n.toLocaleString() + "<small>건</small>";
-  if(sub) sub.textContent = n ? "누르면 즐겨찾기만 표시" : "행 오른쪽 ☆를 눌러 등록";
+  if(sub) sub.textContent = n ? "그룹 " + favSet.size + "개 · 누르면 그 그룹만 표시" : "분류 폴더 ☆를 눌러 그룹 등록";
   const ca = document.getElementById("cardAll"), cf = document.getElementById("cardFav");
   if(ca){ ca.classList.toggle("selected", !favOnly); ca.setAttribute("aria-pressed", favOnly ? "false" : "true"); }
   if(cf){ cf.classList.toggle("selected", favOnly); cf.setAttribute("aria-pressed", favOnly ? "true" : "false"); }
@@ -401,7 +422,7 @@ function folderHTML(folder, arr, open){
   if(nrev) chips += '<span class="chip newrev">NEW ' + nrev + '</span>';
   const stale = arr.filter(i=>i.newrev && (!i.wiki || i.wiki < i.newrev)).length;
   if(stale) chips += '<span class="chip mdstale">MD 미갱신 ' + stale + '</span>';
-  return '<details class="folder" ' + (open?'open':'') + '><summary><span class="fname">' + folder + '</span><span class="fcount">' + arr.length + '건</span><span class="fchips">' + chips + '</span><span class="chev">▾</span></summary><div class="rows">' + arr.map(rowHTML).join("") + '</div></details>';
+  return '<details class="folder" ' + (open?'open':'') + '><summary><span class="fname">' + folder + '</span><span class="fcount">' + arr.length + '건</span><span class="fchips">' + chips + '</span>' + favBtnHTML(folder) + '<span class="chev">▾</span></summary><div class="rows">' + arr.map(rowHTML).join("") + '</div></details>';
 }
 function syncSummary(){
   const kds = DATA.kds, kcs = DATA.kcs, all = kds.concat(kcs);
@@ -461,7 +482,7 @@ function render(){
     const items = curTab==="all" ? DATA.kds.concat(DATA.kcs) : DATA[curTab];
     total = items.length;
     const filtered = items.filter(it=>{
-      if(favOnly && !favSet.has(it.code)) return false;
+      if(favOnly && !favSet.has(it.folder)) return false;
       if(q && !(it.code.toLowerCase().includes(q)||it.name.toLowerCase().includes(q))) return false;
       if(fs && it.status!==fs) return false;
       if(cardFilter){ if(updGroup(effUpd(it), it)!==cardFilter) return false; }
@@ -469,7 +490,7 @@ function render(){
       return true;
     });
     shown = filtered.length;
-    if(!filtered.length){ html = '<div class="empty">' + ((favOnly && !favSet.size) ? '즐겨찾기한 기준이 없습니다. 전체 기준에서 행 오른쪽 ☆를 눌러 등록하세요.' : '검색 결과가 없습니다.') + '</div>'; }
+    if(!filtered.length){ html = '<div class="empty">' + ((favOnly && !favSet.size) ? '즐겨찾기한 그룹이 없습니다. 전체 기준에서 분류 폴더 오른쪽 ☆를 눌러 그룹을 등록하세요.' : '검색 결과가 없습니다.') + '</div>'; }
     else {
       html = groupByFolder(filtered).map(([folder, arr])=>{
         const open = filtering;
@@ -542,9 +563,19 @@ const cardAllEl = document.getElementById("cardAll"), cardFavEl = document.getEl
 listEl.addEventListener("click", e=>{
   const btn = e.target.closest ? e.target.closest(".fav-btn") : null;
   if(!btn) return;
-  const code = btn.dataset.fav;
-  if(favSet.has(code)) favSet.delete(code); else favSet.add(code);
-  saveFavs(); syncFavCards(); render();
+  e.preventDefault();
+  e.stopPropagation();
+  const folder = btn.dataset.favGroup;
+  if(favSet.has(folder)) favSet.delete(folder); else favSet.add(folder);
+  saveFavs(); syncFavCards();
+  const openFolders = new Set([...listEl.querySelectorAll("details.folder[open] .fname")].map(el=>el.textContent));
+  render();
+  if(openFolders.size){
+    listEl.querySelectorAll("details.folder").forEach(d=>{
+      const fn = d.querySelector(".fname");
+      if(fn && openFolders.has(fn.textContent)) d.open = true;
+    });
+  }
 });
 
 /* ===== KCSC 최신 확인: 이 페이지가 KCSC 공개 API를 직접 호출해 최신 개정일을 확인합니다 ===== */
