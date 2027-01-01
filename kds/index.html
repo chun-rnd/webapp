@@ -394,10 +394,13 @@ function setFavOnly(on){
   if(favOnly && fUpd.value==="only"){ fUpd.value=""; fStatus.disabled=false; syncKcards(); }
   syncFavCards(); render();
 }
+function codeCmp(a, b){ return String(a).localeCompare(String(b), "ko", {numeric:true}); }
 function groupByFolder(items){
   const map = new Map();
   items.forEach(it=>{ if(!map.has(it.folder)) map.set(it.folder, []); map.get(it.folder).push(it); });
-  return [...map.entries()];
+  return [...map.entries()]
+    .map(([folder, arr])=>[folder, arr.slice().sort((x,y)=>codeCmp(x.code, y.code))])
+    .sort((a,b)=>codeCmp(a[0], b[0]));
 }
 let curTab = "kds";
 let cardFilter = null;
@@ -464,7 +467,7 @@ function render(){
   const fs = fStatus.value, fu = fUpd.value;
   let html = "", shown = 0, total = 0, filtering = false;
   if(fu==="only"){
-    const items = DATA.kcsc_only.filter(it=>{
+    const items = DATA.kcsc_only.slice().sort((a,b)=>codeCmp(a.code,b.code)).filter(it=>{
       if(q && !(it.code.toLowerCase().includes(q)||it.name.toLowerCase().includes(q))) return false;
       return true;
     });
