@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex,nofollow,noai,noimageai,notrain">
+<meta name="apple-mobile-web-app-title" content="troom 원격">
+<title>troom 원격 제어</title>
+<style>
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;
+         background:#f4f5f7; color:#111; min-height:100dvh; display:flex; flex-direction:column;
+         align-items:center; justify-content:center; gap:20px; padding:24px; }
+  .card { width:min(460px,100%); background:#fff; border:1px solid #e3e6ea; border-radius:28px;
+          padding:36px 34px 40px; box-shadow:0 2px 10px rgba(0,0,0,.04); text-align:center; }
+  .label { color:#8a8f98; font-size:19px; margin:0 0 8px; }
+  .title { font-size:34px; font-weight:800; margin:0 0 34px; letter-spacing:-.5px; }
+  .switch { width:128px; height:72px; border-radius:999px; background:#d8dbe0; border:0; cursor:pointer;
+            position:relative; transition:background .25s; padding:0; display:block; margin:0 auto; }
+  .switch .knob { position:absolute; top:6px; left:6px; width:60px; height:60px; border-radius:50%;
+                  background:#fff; transition:left .25s; box-shadow:0 2px 8px rgba(0,0,0,.18); }
+  .switch.on { background:#f04438; }
+  .switch.on .knob { left:62px; }
+  .switch:disabled { opacity:.55; }
+  #state { font-size:17px; font-weight:700; margin-top:22px; }
+  #state.on { color:#f04438; } #state.off { color:#8a8f98; } #state.unknown { color:#b8860b; }
+  #status { background:transparent; border:1px solid #d8dbe0; color:#555c66; font-size:15px;
+            padding:12px 24px; border-radius:999px; cursor:pointer; }
+  #result { min-height:22px; font-size:14px; color:#8a8f98; text-align:center; }
+</style>
+</head>
+<body>
+<div class="card">
+  <p class="label">troom 자동 찜</p>
+  <p class="title">원격 제어</p>
+  <button id="switch" class="switch" aria-label="켜기 끄기 스위치" disabled><span class="knob"></span></button>
+  <div id="state" class="unknown">상태 읽는 중...</div>
+</div>
+<button id="status">상태 새로고침</button>
+<div id="result">확장에 상태를 물어보고 있습니다</div>
+<script>
+const CMD_TOPIC = "troom-cmd-18e7353e6533e0d575dbea2d";
+const ALERT_TOPIC = "troom-claim-d0681359dd6dd53084bf4f7c";
+const sw = document.getElementById("switch");
+const state = document.getElementById("state");
+const result = document.getElementById("result");
+let isOn = null;
+function render(on) {
+  isOn = on; sw.disabled = false;
+  sw.classList.toggle("on", on);
+  state.textContent = on ? "켜짐 (ON)" : "꺼짐 (OFF)";
+  state.className = on ? "on" : "off";
+}
+async function publish(cmd) {
+  const r = await fetch("https://ntfy.sh/" + CMD_TOPIC, { method:"POST", body:cmd });
+  if (!r.ok) throw new Error("publish " + r.status);
+}
+async function waitReply(sinceSec, timeoutMs) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    try {
+      const r = await fetch("https://ntfy.sh/" + ALERT_TOPIC + "/json?poll=1&since=" + sinceSec);
+      if (r.ok) {
+        const text = await r.text(); let found = null;
+        for (const line of text.split("\n")) {
+          if (!line.trim()) continue;
+          try {
+            const m = JSON.parse(line);
+            const body = (m.title || "") + "\n" + (m.message || "");
+            if (/켜짐 \(ON\)|원격 명령 실행: ON/.test(body)) found = true;
+            else if (/꺼짐 \(OFF\)|원격 명령 실행: OFF/.test(body)) found = false;
+          } catch (e) {}
+        }
+        if (found !== null) return found;
+      }
+    } catch (e) {}
+    await new Promise(res => setTimeout(res, 3000));
+  }
+  return null;
+}
+async function readState() {
+  state.textContent = "상태 읽는 중..."; state.className = "unknown"; sw.disabled = true;
+  result.textContent = "확장에 상태를 물어보고 있습니다 (최대 45초)";
+  const since = Math.floor(Date.now() / 1000) - 5;
+  try {
+    await publish("STATUS");
+    const on = await waitReply(since, 45000);
+    if (on === null) {
+      state.textContent = "상태 확인 실패"; state.className = "unknown";
+      result.textContent = "회신이 없습니다 · 크롬과 확장이 켜져 있는지 확인하세요"; sw.disabled = false;
+    } else { render(on); result.textContent = "현재 상태입니다 · 스위치를 누르면 바뀝니다"; }
+  } catch (e) {
+    state.textContent = "전송 실패"; state.className = "unknown";
+    result.textContent = "네트워크를 확인하세요"; sw.disabled = false;
+  }
+}
+sw.onclick = async () => {
+  if (isOn === null) { readState(); return; }
+  const next = !isOn; sw.disabled = true;
+  result.textContent = (next ? "ON" : "OFF") + " 전송 중...";
+  const since = Math.floor(Date.now() / 1000) - 5;
+  try {
+    await publish(next ? "ON" : "OFF");
+    const confirmed = await waitReply(since, 45000);
+    render(confirmed === null ? next : confirmed);
+    result.textContent = confirmed === null ? "전송 완료 · 회신은 못 받았습니다" : "실행 확인 완료";
+  } catch (e) { result.textContent = "전송 실패 · 네트워크를 확인하세요"; sw.disabled = false; }
+};
+document.getElementById("status").onclick = readState;
+readState();
+</script>
+</body>
+</html>
