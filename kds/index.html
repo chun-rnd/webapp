@@ -76,6 +76,14 @@ h1{font-size:26px;font-weight:900;letter-spacing:-.02em;margin:4px 0 6px}
 .card .v small{font-size:15px;font-weight:700;color:var(--ink2)}
 .card .d{font-size:13px;color:var(--ink2);text-align:justify;word-break:keep-all}
 .card.hl{border-color:var(--accent)}
+.card.clickable{cursor:pointer}
+.card.clickable:hover{border-color:var(--ink3)}
+.card.clickable:focus-visible{outline:2px solid var(--info);outline-offset:2px}
+.card.selected{border-color:var(--accent);box-shadow:var(--shadow),0 0 0 2px var(--accent) inset}
+.fav-btn{grid-column:4;grid-row:1;justify-self:end;width:36px;height:36px;min-height:36px;border:0;background:transparent;color:var(--ink3);font-size:21px;line-height:1;cursor:pointer;padding:0;font-family:inherit;border-radius:50%}
+.fav-btn:hover{background:var(--surface2);color:var(--warn)}
+.fav-btn.on{color:var(--warn)}
+.fav-btn:focus-visible{outline:2px solid var(--info);outline-offset:1px}
 .bar{height:8px;border-radius:99px;background:var(--surface2);overflow:hidden;display:flex;margin-top:8px}
 .bar i{display:block;height:100%}
 .bar .b-done{background:var(--accent)}
@@ -116,7 +124,7 @@ details.folder[open ] .chev{transform:rotate(180deg)}
 .chip.need{background:var(--danger-bg);color:var(--danger)}
 .chip.review{background:var(--warn-bg);color:var(--warn)}
 .rows{border-top:1px solid var(--line)}
-.row{display:grid;grid-template-columns:26px 128px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;row-gap:5px;align-items:center;padding:10px 16px 11px;border-bottom:1px solid var(--line)}
+.row{display:grid;grid-template-columns:26px 128px minmax(0,1fr) 36px;grid-template-rows:auto auto;column-gap:10px;row-gap:5px;align-items:center;padding:10px 16px 11px;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:none}
 .row:hover{background:var(--surface2)}
 .st{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;flex:none}
@@ -190,8 +198,9 @@ footer{margin-top:26px;font-size:12.5px;color:var(--ink3);text-align:center}
   .kcsc-cards{grid-template-columns:repeat(3,1fr);gap:6px}
   .kcard{padding:10px}
   .kcard .v{font-size:20px}
-  .row{grid-template-columns:26px 1fr;grid-template-rows:auto auto auto}
+  .row{grid-template-columns:26px 1fr 36px;grid-template-rows:auto auto auto}
   .code{grid-column:2;grid-row:1}
+  .fav-btn{grid-column:3;grid-row:1}
   .st{grid-row:1}
   .name{grid-column:2;grid-row:2;white-space:normal;word-break:keep-all}
   .meta{grid-column:2;grid-row:3;justify-content:flex-start}
@@ -213,8 +222,8 @@ footer{margin-top:26px;font-size:12.5px;color:var(--ink3);text-align:center}
   <p class="sub">설계기준(KDS)과 표준시방서(KCS)를 위키 문서로 변환하고 원본과 대조해 검증하는 작업 현황입니다. 국가건설기준센터(KCSC)의 최신 제개정 현황도 함께 모니터링합니다.</p>
 
   <div class="cards">
-    <div class="card"><div class="k">전체 기준</div><div class="v" id="sumTotal">1,328<small>건</small></div><div class="d" id="sumTotalSub">KDS 555건 · KCS 773건</div></div>
-    <div class="card hl"><div class="k">KCSC 최신 확인</div><div class="v" id="sumKcsc">1,328<small>건</small></div><div class="d" id="sumKcscSub">우리 목록 1,328건</div></div>
+    <div class="card clickable selected" id="cardAll" role="button" tabindex="0" aria-pressed="true" title="누르면 전체 기준을 보여줍니다"><div class="k">전체 기준</div><div class="v" id="sumTotal">1,328<small>건</small></div><div class="d" id="sumTotalSub">KDS 555건 · KCS 773건</div></div>
+    <div class="card clickable" id="cardFav" role="button" tabindex="0" aria-pressed="false" title="누르면 즐겨찾기 기준만 보여줍니다"><div class="k">즐겨찾기</div><div class="v" id="sumFav">0<small>건</small></div><div class="d" id="sumFavSub">행 오른쪽 ☆를 눌러 등록</div></div>
     <div class="card"><div class="k">KDS 위키화</div><div class="v" id="sumConv">270<small>건</small> / 555<small>건</small></div><div class="d" id="sumConvSub">검증 완료 · 검증 대기 11건</div><div class="bar"><i class="b-done" id="barDone" style="width:19%"></i><i class="b-conv" id="barConv" style="width:81%"></i></div></div>
     <div class="card"><div class="k">KCS 위키화</div><div class="v" id="sumKcs">28<small>건</small> / 773<small>건</small></div><div class="d" id="sumKcsSub">검증 완료 · 검증 대기 9건</div></div>
   </div>
@@ -315,6 +324,7 @@ function rowHTML(it){
     + stHTML
     + '<span class="code">' + it.code + '</span>'
     + '<span class="name">' + it.name + yearHTML(it) + '</span>'
+    + favBtnHTML(it.code)
     + '<span class="meta">' + datesHTML(it) + (it.status==="todo" ? (it.drive ? '<span class="badge match">원본 확보</span>' : '<span class="badge miss">원본 없음</span>') : '') + kdate + updBadge(eu, it) + (it.review==="needed" ? '<span class="badge review">검수 필요</span>' : '') + (it.newrev ? '<span class="badge newrev">NEW ' + it.newrev + '</span>' : '') + (it.newrev && (!it.wiki || it.wiki < it.newrev) ? '<span class="badge mdstale">MD 미갱신</span>' : '')
     + '<a class="viewer" href="' + viewerURL(it.code) + '" target="_blank" rel="noopener">KCSC 원문 보기 ↗</a>'
     + (it.drive ? '<a class="viewer" href="' + it.drive + '" target="_blank" rel="noopener">드라이브 PDF ↗</a>' : '')
@@ -336,6 +346,29 @@ function onlyRowHTML(it){
     + '<span class="name">' + it.name + (yr ? ' <span class="yr kcscyr">(' + yr + ')</span> <span class="src">KCSC 기준</span>' : '') + '</span>'
     + '<span class="meta">' + (dt ? '<span class="kdate">KCSC 최신 <b>' + dt + '</b></span>' : '')
     + '<a class="viewer" href="' + viewerURL(it.code) + '" target="_blank" rel="noopener">KCSC 원문 보기 ↗</a></span></div>';
+}
+const FAV_KEY = "kds-kcs-favorites";
+let favSet = new Set();
+try { favSet = new Set(JSON.parse(window.localStorage.getItem(FAV_KEY) || "[]")); } catch(e){}
+let favOnly = false;
+function saveFavs(){ try { window.localStorage.setItem(FAV_KEY, JSON.stringify([...favSet])); } catch(e){} }
+function favBtnHTML(code){
+  const on = favSet.has(code);
+  return '<button type="button" class="fav-btn' + (on ? ' on' : '') + '" data-fav="' + code + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + code + (on ? ' 즐겨찾기 해제' : ' 즐겨찾기 등록') + '" title="' + (on ? '즐겨찾기 해제' : '즐겨찾기 등록') + '">' + (on ? '★' : '☆') + '</button>';
+}
+function syncFavCards(){
+  const n = favSet.size;
+  const v = document.getElementById("sumFav"), sub = document.getElementById("sumFavSub");
+  if(v) v.innerHTML = n.toLocaleString() + "<small>건</small>";
+  if(sub) sub.textContent = n ? "누르면 즐겨찾기만 표시" : "행 오른쪽 ☆를 눌러 등록";
+  const ca = document.getElementById("cardAll"), cf = document.getElementById("cardFav");
+  if(ca){ ca.classList.toggle("selected", !favOnly); ca.setAttribute("aria-pressed", favOnly ? "false" : "true"); }
+  if(cf){ cf.classList.toggle("selected", favOnly); cf.setAttribute("aria-pressed", favOnly ? "true" : "false"); }
+}
+function setFavOnly(on){
+  favOnly = !!on;
+  if(favOnly && fUpd.value==="only"){ fUpd.value=""; fStatus.disabled=false; syncKcards(); }
+  syncFavCards(); render();
 }
 function groupByFolder(items){
   const map = new Map();
@@ -384,8 +417,7 @@ function syncSummary(){
   const kcscOnly = (DATA.kcsc_only || []).length;
   const retired = all.filter(i=>i.upd==="kcsc_missing").length;
   const kcscTotal = window.__kcscCount || (all.length + kcscOnly - retired);
-  set("sumKcsc", kcscTotal.toLocaleString() + "<small>건</small>");
-  setT("sumKcscSub", "우리 목록 " + all.length.toLocaleString() + "건" + (kcscOnly ? " · 미확보 " + kcscOnly + "건" : ""));
+  syncFavCards();
   set("sumConv", done + "<small>건</small> / " + kds.length + "<small>건</small>");
   setT("sumConvSub", "검증 완료 · 검증 대기 " + kds.filter(i=>i.review==="needed").length + "건");
   const bd=document.getElementById("barDone"), bc=document.getElementById("barConv");
@@ -423,10 +455,11 @@ function render(){
     html = sec("KDS — KCSC에만 있는 기준", kdsOnly) + sec("KCS — KCSC에만 있는 기준", kcsOnly);
     if(!items.length) html = '<div class="empty">검색 결과가 없습니다.</div>';
   } else {
-    filtering = !!(q||fs||fu||cardFilter);
+    filtering = !!(q||fs||fu||cardFilter||favOnly);
     const items = curTab==="all" ? DATA.kds.concat(DATA.kcs) : DATA[curTab];
     total = items.length;
     const filtered = items.filter(it=>{
+      if(favOnly && !favSet.has(it.code)) return false;
       if(q && !(it.code.toLowerCase().includes(q)||it.name.toLowerCase().includes(q))) return false;
       if(fs && it.status!==fs) return false;
       if(cardFilter){ if(updGroup(effUpd(it), it)!==cardFilter) return false; }
@@ -434,7 +467,7 @@ function render(){
       return true;
     });
     shown = filtered.length;
-    if(!filtered.length){ html = '<div class="empty">검색 결과가 없습니다.</div>'; }
+    if(!filtered.length){ html = '<div class="empty">' + ((favOnly && !favSet.size) ? '즐겨찾기한 기준이 없습니다. 전체 기준에서 행 오른쪽 ☆를 눌러 등록하세요.' : '검색 결과가 없습니다.') + '</div>'; }
     else {
       html = groupByFolder(filtered).map(([folder, arr])=>{
         const open = filtering;
@@ -494,6 +527,22 @@ kcards.forEach(c=>{
   c.addEventListener("keydown", e=>{
     if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); }
   });
+});
+
+const cardAllEl = document.getElementById("cardAll"), cardFavEl = document.getElementById("cardFav");
+[[cardAllEl, false], [cardFavEl, true]].forEach(([el, on])=>{
+  if(!el) return;
+  el.addEventListener("click", ()=>setFavOnly(on));
+  el.addEventListener("keydown", e=>{
+    if(e.key==="Enter"||e.key===" "){ e.preventDefault(); setFavOnly(on); }
+  });
+});
+listEl.addEventListener("click", e=>{
+  const btn = e.target.closest ? e.target.closest(".fav-btn") : null;
+  if(!btn) return;
+  const code = btn.dataset.fav;
+  if(favSet.has(code)) favSet.delete(code); else favSet.add(code);
+  saveFavs(); syncFavCards(); render();
 });
 
 /* ===== KCSC 최신 확인: 이 페이지가 KCSC 공개 API를 직접 호출해 최신 개정일을 확인합니다 ===== */
