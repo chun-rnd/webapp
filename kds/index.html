@@ -215,8 +215,8 @@ footer{margin-top:26px;font-size:12.5px;color:var(--ink3);text-align:center}
   <div class="cards">
     <div class="card"><div class="k">전체 기준</div><div class="v" id="sumTotal">1,329<small>건</small></div><div class="d" id="sumTotalSub">KDS 555건 · KCS 774건</div></div>
     <div class="card hl"><div class="k">KDS 검증 완료</div><div class="v" id="sumDone">270<small>건</small></div><div class="d" id="sumDoneSub">검수완료/필요 278건/18건</div></div>
-    <div class="card"><div class="k">KDS 위키화 완료</div><div class="v" id="sumConv">488<small>건</small></div><div class="d" id="sumConvSub">변환 완료 · 검증 대기 218건</div><div class="bar"><i class="b-done" id="barDone" style="width:19%"></i><i class="b-conv" id="barConv" style="width:81%"></i></div></div>
-    <div class="card"><div class="k">KCS 미시작</div><div class="v" id="sumKcs">748<small>건</small></div><div class="d" id="sumKcsSub">검증 완료 26건 · 원본 확보 717건</div></div>
+    <div class="card"><div class="k">KDS 위키화</div><div class="v" id="sumConv">270<small>건</small> / 555<small>건</small></div><div class="d" id="sumConvSub">검증 완료 · 검증 대기 218건</div><div class="bar"><i class="b-done" id="barDone" style="width:19%"></i><i class="b-conv" id="barConv" style="width:81%"></i></div></div>
+    <div class="card"><div class="k">KCS 위키화</div><div class="v" id="sumKcs">28<small>건</small> / 774<small>건</small></div><div class="d" id="sumKcsSub">검증 완료 · 검증 대기 0건</div></div>
   </div>
 
   <div class="kcsc-cards">
@@ -383,13 +383,14 @@ function syncSummary(){
   setT("sumTotalSub", "KDS " + kds.length + "건 · KCS " + kcs.length + "건");
   set("sumDone", done + "<small>건</small>");
   setT("sumDoneSub", rev ? ("검수완료/필요 " + reviewed + "건/" + rev + "건") : ("검수완료 " + reviewed + "건"));
-  set("sumConv", wiki + "<small>건</small>");
-  setT("sumConvSub", "변환 완료 · 검증 대기 " + conv + "건");
+  set("sumConv", done + "<small>건</small> / " + kds.length + "<small>건</small>");
+  setT("sumConvSub", "검증 완료 · 검증 대기 " + conv + "건");
   const bd=document.getElementById("barDone"), bc=document.getElementById("barConv");
   if(bd) bd.style.width = Math.round(done/kds.length*100) + "%";
   if(bc) bc.style.width = Math.round(conv/kds.length*100) + "%";
-  set("sumKcs", kcsTodo.length + "<small>건</small>");
-  setT("sumKcsSub", "검증 완료 " + kcsDone + "건 · 원본 확보 " + kcsTodo.filter(i=>i.drive).length + "건");
+  const kcsConv = kcs.filter(i=>i.status==="converted").length;
+  set("sumKcs", kcsDone + "<small>건</small> / " + kcs.length + "<small>건</small>");
+  setT("sumKcsSub", "검증 완료 · 검증 대기 " + kcsConv + "건");
   setT("tabAll", all.length.toLocaleString());
   setT("tabKds", kds.length);
   setT("tabKcs", kcs.length);
