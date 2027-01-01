@@ -4720,14 +4720,15 @@
       "year": 2026,
       "rev": "",
       "folder": "KDS 47 00 00 철도 설계기준",
-      "status": "todo",
+      "status": "done",
       "kcsc_year": 2026,
       "kcsc_date": "2026-12-21",
       "kcsc_name": "철도계획",
       "upd": "match",
-      "wiki": null,
-      "verify": null,
-      "drive": "https://drive.google.com/file/d/1XN3B8rFUHu6Isn0zJNua6joKSVksbMaF/view?usp=drivesdk"
+      "wiki": "27.01.01",
+      "verify": "27.01.01",
+      "drive": "https://drive.google.com/file/d/1XN3B8rFUHu6Isn0zJNua6joKSVksbMaF/view?usp=drivesdk",
+      "review": "needed"
     },
     {
       "code": "KDS 47 10 20",
