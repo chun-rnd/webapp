@@ -214,7 +214,7 @@ footer{margin-top:26px;font-size:12.5px;color:var(--ink3);text-align:center}
 
   <div class="cards">
     <div class="card"><div class="k">전체 기준</div><div class="v" id="sumTotal">1,329<small>건</small></div><div class="d" id="sumTotalSub">KDS 555건 · KCS 774건</div></div>
-    <div class="card hl"><div class="k">KDS 검증 완료</div><div class="v" id="sumDone">270<small>건</small></div><div class="d" id="sumDoneSub">검수완료/필요 278건/18건</div></div>
+    <div class="card hl"><div class="k">KCSC 최신 확인</div><div class="v" id="sumKcsc">1,340<small>건</small></div><div class="d" id="sumKcscSub">우리 목록 1,329건 · 차이 11건 (미확보 12 · 폐지 1)</div></div>
     <div class="card"><div class="k">KDS 위키화</div><div class="v" id="sumConv">270<small>건</small> / 555<small>건</small></div><div class="d" id="sumConvSub">검증 완료 · 검증 대기 11건</div><div class="bar"><i class="b-done" id="barDone" style="width:19%"></i><i class="b-conv" id="barConv" style="width:81%"></i></div></div>
     <div class="card"><div class="k">KCS 위키화</div><div class="v" id="sumKcs">28<small>건</small> / 774<small>건</small></div><div class="d" id="sumKcsSub">검증 완료 · 검증 대기 9건</div></div>
   </div>
@@ -381,8 +381,11 @@ function syncSummary(){
   const setT = (id, v)=>{ const el=document.getElementById(id); if(el) el.textContent=v; };
   set("sumTotal", all.length.toLocaleString() + "<small>건</small>");
   setT("sumTotalSub", "KDS " + kds.length + "건 · KCS " + kcs.length + "건");
-  set("sumDone", done + "<small>건</small>");
-  setT("sumDoneSub", rev ? ("검수완료/필요 " + reviewed + "건/" + rev + "건") : ("검수완료 " + reviewed + "건"));
+  const kcscOnly = (DATA.kcsc_only || []).length;
+  const retired = all.filter(i=>i.upd==="kcsc_missing").length;
+  const kcscTotal = window.__kcscCount || (all.length + kcscOnly - retired);
+  set("sumKcsc", kcscTotal.toLocaleString() + "<small>건</small>");
+  setT("sumKcscSub", "우리 목록 " + all.length.toLocaleString() + "건 · 차이 " + (kcscTotal - all.length) + "건 (미확보 " + kcscOnly + " · 폐지 " + retired + ")");
   set("sumConv", done + "<small>건</small> / " + kds.length + "<small>건</small>");
   setT("sumConvSub", "검증 완료 · 검증 대기 " + kds.filter(i=>i.review==="needed").length + "건");
   const bd=document.getElementById("barDone"), bc=document.getElementById("barConv");
@@ -577,6 +580,7 @@ function reflectCounts(res, when){
 }
 
 function showResult(date, res, leafCount){
+  if(leafCount) { window.__kcscCount = leafCount; syncSummary(); }
   let h = '<div class="lc-sum"><b>' + esc(date) + ' 확인 결과</b> · KCSC 기준 ' + leafCount.toLocaleString() + '건 확인 · 일치 ' + res.counts.match + '건 · 업데이트 필요 ' + res.counts.older + '건 · 확인 필요 ' + res.counts.check + '건</div>';
   res.changed.forEach(c=>{
     h += '<div class="chg"><span class="ccode">' + esc(c.code) + '</span><span class="cname">' + esc(c.name) + '</span><span class="cdates">' + esc(c.from || "없음") + ' → <b>' + esc(c.to || "KCSC에 없음") + '</b></span></div>';
@@ -658,6 +662,7 @@ async function loadGithubCheck(){
     const leaves = new Map();
     Object.keys(j.kcsc).forEach(k=>{ leaves.set(k, j.kcsc[k] || null); });
     if(leaves.size < 1000) return null;
+    window.__kcscCount = (typeof j.count === "number" && j.count > 0) ? j.count : leaves.size;
     if(LIVE && LIVE.source === "manual") return j;
     const res = applyLive(leaves, new Map(), "github");
     reflectCounts(res, j.checked_at);
