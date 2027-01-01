@@ -4752,14 +4752,15 @@
       "year": 2021,
       "rev": "",
       "folder": "KDS 47 00 00 철도 설계기준",
-      "status": "todo",
+      "status": "done",
       "kcsc_year": 2021,
       "kcsc_date": "2021-04-12",
       "kcsc_name": "흙구조물",
       "upd": "match",
-      "wiki": null,
-      "verify": null,
-      "drive": "https://drive.google.com/file/d/1R7H5KqlP5gF6pnbbcU5AN6BdNANWm7iE/view?usp=drivesdk"
+      "wiki": "27.01.01",
+      "verify": "27.01.01",
+      "drive": "https://drive.google.com/file/d/1R7H5KqlP5gF6pnbbcU5AN6BdNANWm7iE/view?usp=drivesdk",
+      "review": "needed"
     },
     {
       "code": "KDS 47 10 30",
