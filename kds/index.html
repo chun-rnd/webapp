@@ -74,6 +74,8 @@ h1{font-size:26px;font-weight:900;letter-spacing:-.02em;margin:4px 0 6px}
 .card .k{font-size:12.5px;font-weight:700;color:var(--ink2);letter-spacing:.02em}
 .card .v{font-size:30px;font-weight:900;letter-spacing:-.02em;line-height:1.15;margin:2px 0}
 .card .v small{font-size:15px;font-weight:700;color:var(--ink2)}
+.card .v-total{font-size:19px;font-weight:800;color:var(--ink2)}
+.card .v-total small{font-size:13px}
 .card .d{font-size:13px;color:var(--ink2);text-align:justify;word-break:keep-all}
 .card.hl{border-color:var(--accent)}
 .card.clickable{cursor:pointer}
@@ -224,8 +226,8 @@ footer{margin-top:26px;font-size:12.5px;color:var(--ink3);text-align:center}
   <div class="cards">
     <div class="card clickable selected" id="cardAll" role="button" tabindex="0" aria-pressed="true" title="누르면 전체 기준을 보여줍니다"><div class="k">전체 기준</div><div class="v" id="sumTotal">1,328<small>건</small></div><div class="d" id="sumTotalSub">KDS 555건 · KCS 773건</div></div>
     <div class="card clickable" id="cardFav" role="button" tabindex="0" aria-pressed="false" title="누르면 즐겨찾기 기준만 보여줍니다"><div class="k">즐겨찾기</div><div class="v" id="sumFav">0<small>건</small></div><div class="d" id="sumFavSub">행 오른쪽 ☆를 눌러 등록</div></div>
-    <div class="card"><div class="k">KDS 위키화</div><div class="v" id="sumConv">270<small>건</small> / 555<small>건</small></div><div class="d" id="sumConvSub">검증 완료 · 검증 대기 11건</div><div class="bar"><i class="b-done" id="barDone" style="width:19%"></i><i class="b-conv" id="barConv" style="width:81%"></i></div></div>
-    <div class="card"><div class="k">KCS 위키화</div><div class="v" id="sumKcs">28<small>건</small> / 773<small>건</small></div><div class="d" id="sumKcsSub">검증 완료 · 검증 대기 9건</div></div>
+    <div class="card"><div class="k">KDS 위키화</div><div class="v" id="sumConv">270<small>건</small> <span class="v-total">/ 555<small>건</small></span></div><div class="d" id="sumConvSub">검증 완료 · 검증 대기 11건</div><div class="bar"><i class="b-done" id="barDone" style="width:19%"></i><i class="b-conv" id="barConv" style="width:81%"></i></div></div>
+    <div class="card"><div class="k">KCS 위키화</div><div class="v" id="sumKcs">28<small>건</small> <span class="v-total">/ 773<small>건</small></span></div><div class="d" id="sumKcsSub">검증 완료 · 검증 대기 9건</div></div>
   </div>
 
   <div class="kcsc-cards">
@@ -418,13 +420,13 @@ function syncSummary(){
   const retired = all.filter(i=>i.upd==="kcsc_missing").length;
   const kcscTotal = window.__kcscCount || (all.length + kcscOnly - retired);
   syncFavCards();
-  set("sumConv", done + "<small>건</small> / " + kds.length + "<small>건</small>");
+  set("sumConv", done + "<small>건</small> <span class=\"v-total\">/ " + kds.length + "<small>건</small></span>");
   setT("sumConvSub", "검증 완료 · 검증 대기 " + kds.filter(i=>i.review==="needed").length + "건");
   const bd=document.getElementById("barDone"), bc=document.getElementById("barConv");
   if(bd) bd.style.width = Math.round(done/kds.length*100) + "%";
   if(bc) bc.style.width = Math.round(conv/kds.length*100) + "%";
 
-  set("sumKcs", kcsDone + "<small>건</small> / " + kcs.length + "<small>건</small>");
+  set("sumKcs", kcsDone + "<small>건</small> <span class=\"v-total\">/ " + kcs.length + "<small>건</small></span>");
   setT("sumKcsSub", "검증 완료 · 검증 대기 " + kcs.filter(i=>i.review==="needed").length + "건");
   setT("tabAll", all.length.toLocaleString());
   setT("tabKds", kds.length);
