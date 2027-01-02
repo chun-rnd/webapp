@@ -17256,14 +17256,15 @@
    "year": 2023,
    "rev": "",
    "folder": "KCS 24 00 00 교량공사",
-   "status": "todo",
+   "status": "done",
    "kcsc_year": 2023,
    "kcsc_date": "2023-09-12",
    "kcsc_name": "현장타설 콘크리트말뚝기초(한계상태설계법)",
    "upd": "match",
-   "wiki": null,
-   "verify": null,
-   "drive": "https://drive.google.com/file/d/1QwU4tNYHxUbgYNxGZU17XKez9bNKD3ZE/view?usp=drivesdk"
+   "wiki": "27.01.02",
+   "verify": "27.01.02",
+   "drive": "https://drive.google.com/file/d/1QwU4tNYHxUbgYNxGZU17XKez9bNKD3ZE/view?usp=drivesdk",
+   "review": "needed"
   },
   {
    "code": "KCS 24 51 10",
