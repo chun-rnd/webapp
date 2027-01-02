@@ -4880,14 +4880,15 @@
       "year": 2021,
       "rev": "",
       "folder": "KDS 47 00 00 철도 설계기준",
-      "status": "todo",
+      "status": "done",
       "kcsc_year": 2021,
       "kcsc_date": "2021-04-12",
       "kcsc_name": "정거장",
       "upd": "match",
-      "wiki": null,
-      "verify": null,
-      "drive": "https://drive.google.com/file/d/1EUvP5i_xxnhCEtL6GonzJPDEl67P4MJo/view?usp=drivesdk"
+      "wiki": "27.01.02",
+      "verify": "27.01.02",
+      "drive": "https://drive.google.com/file/d/1EUvP5i_xxnhCEtL6GonzJPDEl67P4MJo/view?usp=drivesdk",
+      "review": "needed"
     },
     {
       "code": "KDS 47 20 05",
