@@ -5672,14 +5672,15 @@
       "year": 2018,
       "rev": "2018년 12월 31일",
       "folder": "KDS 51 00 00 하천 설계기준",
-      "status": "converted",
+      "status": "done",
       "kcsc_year": 2019,
       "kcsc_date": "2019-01-01",
       "kcsc_name": "하천설계기준",
       "upd": "match",
       "wiki": "26.12.15",
-      "verify": null,
-      "drive": "https://drive.google.com/file/d/1b315x_a-EgchY8lgZZDLEAJ3RWqYoyNh/view?usp=drivesdk"
+      "verify": "27.01.02",
+      "drive": "https://drive.google.com/file/d/1b315x_a-EgchY8lgZZDLEAJ3RWqYoyNh/view?usp=drivesdk",
+      "review": "needed"
     },
     {
       "code": "KDS 51 10 05",
