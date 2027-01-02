@@ -17303,14 +17303,15 @@
    "year": 2024,
    "rev": "",
    "folder": "KCS 24 00 00 교량공사",
-   "status": "todo",
+   "status": "done",
    "kcsc_year": 2024,
    "kcsc_date": "2024-01-23",
    "kcsc_name": "GFRP 보강근용 콘크리트교 공사",
    "upd": "match",
-   "wiki": null,
-   "verify": null,
-   "drive": "https://drive.google.com/file/d/1QSmLP7L7JNL0Su6TJO_3DbIg490K5UCb/view?usp=drivesdk"
+   "wiki": "26.12.31",
+   "verify": "27.01.02",
+   "drive": "https://drive.google.com/file/d/1XeDERr-fTwJnBxwjgnTYyh9IqbBwFeJM/view?usp=drivesdk",
+   "review": "needed"
   },
   {
    "code": "KCS 24 41 40",
