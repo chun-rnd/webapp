@@ -4800,14 +4800,15 @@
       "year": 2019,
       "rev": "",
       "folder": "KDS 47 00 00 철도 설계기준",
-      "status": "todo",
+      "status": "done",
       "kcsc_year": 2019,
       "kcsc_date": "2019-04-08",
       "kcsc_name": "지하구조물",
       "upd": "match",
-      "wiki": null,
-      "verify": null,
-      "drive": "https://drive.google.com/file/d/17F0I2faNVuxYFFmwCHfv_b9lJ4cDUwLO/view?usp=drivesdk"
+      "wiki": "27.01.02",
+      "verify": "27.01.02",
+      "drive": "https://drive.google.com/file/d/17F0I2faNVuxYFFmwCHfv_b9lJ4cDUwLO/view?usp=drivesdk",
+      "review": "needed"
     },
     {
       "code": "KDS 47 10 45",
