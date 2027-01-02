@@ -1,5 +1,5 @@
 {
-  "generated": "2027-01-01",
+  "generated": "2027-01-02",
   "kds": [
     {
       "code": "KDS 10 00 00",
@@ -4906,14 +4906,15 @@
       "year": 2019,
       "rev": "",
       "folder": "KDS 47 00 00 철도 설계기준",
-      "status": "todo",
+      "status": "done",
       "kcsc_year": 2019,
       "kcsc_date": "2019-04-08",
       "kcsc_name": "선형 및 배선",
       "upd": "match",
-      "wiki": null,
-      "verify": null,
-      "drive": "https://drive.google.com/file/d/10CFXdMnThK8BtA64dVPG8gQINoMDWd9u/view?usp=drivesdk"
+      "wiki": "27.01.02",
+      "verify": "27.01.02",
+      "drive": "https://drive.google.com/file/d/10CFXdMnThK8BtA64dVPG8gQINoMDWd9u/view?usp=drivesdk",
+      "review": "needed"
     },
     {
       "code": "KDS 47 20 15",
