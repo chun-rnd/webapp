@@ -17316,14 +17316,15 @@
    "year": 2023,
    "rev": "",
    "folder": "KCS 24 00 00 교량공사",
-   "status": "todo",
+   "status": "done",
    "kcsc_year": 2023,
    "kcsc_date": "2023-09-12",
    "kcsc_name": "매설앵커(한계상태설계법)",
    "upd": "match",
-   "wiki": null,
-   "verify": null,
-   "drive": "https://drive.google.com/file/d/1-wgOGTwEUmdrbBgNoee87h67Gg9_WGks/view?usp=drivesdk"
+   "wiki": "27.01.02",
+   "verify": "27.01.02",
+   "drive": "https://drive.google.com/file/d/1-wgOGTwEUmdrbBgNoee87h67Gg9_WGks/view?usp=drivesdk",
+   "review": "needed"
   },
   {
    "code": "KCS 24 41 35",
